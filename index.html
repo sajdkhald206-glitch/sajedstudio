@@ -15,14 +15,14 @@
 <meta property="og:description" content="Brand identity, AI films, motion and web by Sajed Saad, Gaza, Palestine.">
 <script>(function(){try{var l=matchMedia("(max-width: 900px), (pointer: coarse)").matches||((navigator.deviceMemory||8)<=4);window.__LITE=l;if(l){document.documentElement.classList.add("lite");var fix=function(v){var s=v.getAttribute("src");if(s&&s.indexOf("assets/video/")===0&&s.indexOf("assets/video/m/")!==0)v.setAttribute("src",s.replace("assets/video/","assets/video/m/"));};new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType!==1)return;if(n.tagName==="VIDEO")fix(n);else if(n.querySelectorAll)n.querySelectorAll("video").forEach(fix);});});}).observe(document.documentElement,{childList:true,subtree:true});}}catch(e){window.__LITE=false}})();</script>
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://sajedstudio.netlify.app/">
-<meta property="og:url" content="https://sajedstudio.netlify.app/">
-<meta property="og:image" content="https://sajedstudio.netlify.app/og.jpg">
+<link rel="canonical" href="https://sajdkhald206-glitch.github.io/sajedstudio/">
+<meta property="og:url" content="https://sajdkhald206-glitch.github.io/sajedstudio/">
+<meta property="og:image" content="https://sajdkhald206-glitch.github.io/sajedstudio/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="ar_AR">
-<meta name="twitter:image" content="https://sajedstudio.netlify.app/og.jpg">
+<meta name="twitter:image" content="https://sajdkhald206-glitch.github.io/sajedstudio/og.jpg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -1861,12 +1861,12 @@ void main(){
   if(glp){gl.useProgram(glp);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const loc=gl.getAttribLocation(glp,'a');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);['R','T','P','O','K','Y','M'].forEach(k=>U[k]=gl.getUniformLocation(glp,k));}
 }
 document.body.classList.add(glp?'gl3d':'no-gl');
-let scale=MOBILE?.55:.62;
-function size(){if(!glp)return;const dpr=Math.min(devicePixelRatio,2);const w=Math.min(Math.round(cv.clientWidth*dpr*scale),1500);const h=Math.round(w*cv.clientHeight/cv.clientWidth);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}gl.viewport(0,0,w,h);}
+let scale=window.__LITE?.5:(MOBILE?.55:.62);
+function size(){if(!glp)return;const dpr=Math.min(devicePixelRatio,window.__LITE?1.25:2);const w=Math.min(Math.round(cv.clientWidth*dpr*scale),1500);const h=Math.round(w*cv.clientHeight/cv.clientWidth);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}gl.viewport(0,0,w,h);}
 size();addEventListener('resize',size);
 let visible=true;new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)req();}).observe(hero);
 const t0=performance.now();let raf=0,last=t0,slow=0;
-function frame(now){raf=0;const dt=now-last;last=now;
+function frame(now){raf=0;if(window.__LITE&&now-last<30){req();return;}const dt=now-last;last=now;
   if(glp&&dt>36&&scale>.32){if(++slow>20){scale*=.86;slow=0;size();}}else slow=Math.max(0,slow-1);
   mx+=(tmx-mx)*.05;my+=(tmy-my)*.05;
   const p=RM?0:heroP;
@@ -1890,7 +1890,7 @@ addEventListener('scroll',()=>{if(RM)req();},{passive:true});
 
 /* ================= AI particle field: thousands of GPU particles that never stop, morphing per section ================= */
 (()=>{
-  const c=$('#ai'); if(!c) return;
+  const c=$('#ai'); if(!c) return; if(window.__LITE){c.remove();return;}
   const g=c.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});
   if(!g){c.remove();return;}
   const N=MOBILE?2600:5200;
@@ -2010,9 +2010,9 @@ addEventListener('scroll',()=>{if(RM)req();},{passive:true});
  const pr=g.createProgram();g.attachShader(pr,v);g.attachShader(pr,f);g.linkProgram(pr);g.useProgram(pr);
  const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const l=g.getAttribLocation(pr,'a');g.enableVertexAttribArray(l);g.vertexAttribPointer(l,2,g.FLOAT,false,0,0);
  const U={R:g.getUniformLocation(pr,'R'),T:g.getUniformLocation(pr,'T'),S:g.getUniformLocation(pr,'S'),M:g.getUniformLocation(pr,'M')};
- const sc=MOBILE?.32:.4;function size(){c.width=Math.round(innerWidth*sc);c.height=Math.round(innerHeight*sc);g.viewport(0,0,c.width,c.height);}size();addEventListener('resize',size);
+ const sc=window.__LITE?.22:(MOBILE?.32:.4);function size(){c.width=Math.round(innerWidth*sc);c.height=Math.round(innerHeight*sc);g.viewport(0,0,c.width,c.height);}size();addEventListener('resize',size);
  const t0=performance.now();let last=0;
- function frame(now){if(now-last>32){last=now;g.uniform2f(U.R,c.width,c.height);g.uniform1f(U.T,RM?3:(now-t0)/1000);g.uniform1f(U.S,scrollY/innerHeight*.15);g.uniform2f(U.M,mx,my);g.drawArrays(g.TRIANGLES,0,3);}
+ function frame(now){if(!document.hidden&&now-last>(window.__LITE?50:32)){last=now;g.uniform2f(U.R,c.width,c.height);g.uniform1f(U.T,RM?3:(now-t0)/1000);g.uniform1f(U.S,scrollY/innerHeight*.15);g.uniform2f(U.M,mx,my);g.drawArrays(g.TRIANGLES,0,3);}
   if(!RM)requestAnimationFrame(frame);}
  requestAnimationFrame(frame);if(RM)addEventListener('scroll',()=>requestAnimationFrame(frame),{passive:true});
 })();
@@ -2595,12 +2595,13 @@ if (sec) {
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   dlg.addEventListener('close', () => { document.getElementById('frMedia').innerHTML = ''; });
   new MutationObserver(() => { if (ITEMS.length) render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  if(!/netlify\.app$/.test(location.hostname))return;
   fetch('/api/items').then(r => r.ok ? r.json() : { items: [] }).then(d => { ITEMS = (d.items || []).slice(0, 24); if (ITEMS.length) { sec.hidden = false; render(); } }).catch(() => {});
 })();
 /* anonymous visit counter: one beacon per browser session, no personal data */
 (() => { try { if (sessionStorage.getItem('ss-hit')) return; sessionStorage.setItem('ss-hit', '1'); } catch (e) {}
   if (location.hostname === 'localhost' || location.protocol === 'file:') return;
-  try { navigator.sendBeacon ? navigator.sendBeacon('https://sajedstudio.netlify.app/api/hit', 'home') : fetch('/api/hit', { method: 'POST', body: 'home', keepalive: true }); } catch (e) {} })();
+  try { if(/netlify\.app$/.test(location.hostname)) navigator.sendBeacon ? navigator.sendBeacon('https://sajedstudio.netlify.app/api/hit', 'home') : fetch('/api/hit', { method: 'POST', body: 'home', keepalive: true }); } catch (e) {} })();
 
 /* CV download follows the page language */
 (() => { const a = document.getElementById('acvPdf'); if (!a) return;
