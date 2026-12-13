@@ -839,6 +839,7 @@ html[dir="rtl"] .fr-play::after{transform:scaleX(-1)}
   <div class="top-in">
     <a class="logo" href="#hero" aria-label="SAJED STUDIO — home"><span class="em" aria-hidden="true"></span><span class="lt"><b>SAJED</b><i>STUDIO</i></span></a>
     <nav class="nav" aria-label="Main">
+      <a href="#films" data-i18n="nav.films">Films</a>
       <a href="#work" data-i18n="nav.work">Work</a>
       <a href="#showcase" data-i18n="nav.showcase">Showcase</a>
       <a href="#cases" data-i18n="nav.cases">Cases</a>
@@ -858,6 +859,7 @@ html[dir="rtl"] .fr-play::after{transform:scaleX(-1)}
   </div>
 </header>
 <div class="sheet" id="sheet">
+  <a class="big" href="#films" data-i18n="nav.films">Films</a>
   <a class="big" href="#work" data-i18n="nav.work">Work</a>
   <a class="big" href="#showcase" data-i18n="nav.showcase">Showcase</a>
   <a class="big" href="#cases" data-i18n="nav.cases">Cases</a>
@@ -901,6 +903,76 @@ html[dir="rtl"] .fr-play::after{transform:scaleX(-1)}
     <div class="hero-fade" id="fade"></div>
   </div>
 </section>
+
+<style>
+.rl{position:relative;z-index:2;background:#080808;padding:clamp(72px,10vh,120px) 0 clamp(56px,8vh,96px);border-top:1px solid var(--line)}
+.rl::before{content:"";position:absolute;left:50%;top:-1px;width:min(560px,70vw);height:2px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,var(--crimson),transparent);box-shadow:0 0 18px 2px rgba(225,6,35,.55)}
+.rl-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px 40px;margin-bottom:clamp(26px,4vw,44px)}
+.rl .h2{max-width:none}
+.rl .lede{margin-top:16px}
+.rl-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(12px,1.4vw,22px)}
+.rl-card{min-width:0}
+.rl-shot{position:relative;display:block;width:100%;aspect-ratio:9/16;padding:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#121214;cursor:pointer;transition:transform .45s var(--ease),border-color .3s,box-shadow .45s}
+.rl-shot img{display:block;width:100%;height:100%;object-fit:cover}
+.rl-play{position:absolute;left:50%;top:44%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(225,6,35,.92);box-shadow:0 0 0 8px rgba(225,6,35,.18),0 10px 30px rgba(225,6,35,.45);transition:transform .3s var(--ease)}
+.rl-play svg{margin-inline-start:3px}
+html[dir=rtl] .rl-play svg{margin:0 0 0 3px}
+@media (hover:hover){.rl-shot:hover{transform:translateY(-6px);border-color:rgba(225,6,35,.7);box-shadow:0 18px 50px rgba(225,6,35,.22)}.rl-shot:hover .rl-play{transform:scale(1.1)}}
+.rl-shot:focus-visible{outline:2px solid var(--crimson);outline-offset:3px}
+.rl-body{padding:14px 2px 0}
+.rl-tag{display:block;font:11px var(--f-mono);letter-spacing:.03em;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rl-tag b{color:var(--crimson);font-weight:400}
+.rl-body h3{font-family:var(--f-body);font-weight:800;font-size:clamp(16px,1.25vw,19px);line-height:1.3;color:var(--snow);margin:8px 0 6px}
+html[lang=ar] .rl-body h3,html[lang=ar] .rl-side h3{font-family:var(--f-display)}
+.rl-body p{font-size:13.5px;line-height:1.65;color:var(--dim);margin:0}
+.rl-link{display:inline-flex;margin-top:10px;font-size:13px;font-weight:700;color:var(--crimson);text-decoration:none;border-bottom:1px solid rgba(225,6,35,.4)}
+.rl-note{display:none;margin:14px 0 0;font:11px var(--f-mono);letter-spacing:.08em;color:var(--faint)}
+@media (max-width:1100px){.rl-row{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:clamp(200px,58vw,260px);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gutter);margin-inline:calc(var(--gutter)*-1);padding:4px var(--gutter) 10px;scrollbar-width:none;overscroll-behavior-x:contain}
+ .rl-row::-webkit-scrollbar{display:none}.rl-card{scroll-snap-align:start}.rl-note{display:block}}
+.rl-dlg{padding:0;border:0;background:transparent;max-width:none;max-height:none;width:100vw;height:100dvh;margin:0;color:var(--snow)}
+.rl-dlg::backdrop{background:rgba(4,4,5,.9);backdrop-filter:blur(8px)}
+.rl-in{height:100%;display:flex;align-items:center;justify-content:center;gap:clamp(18px,3vw,48px);padding:clamp(14px,3vw,40px)}
+.rl-vid{position:relative;height:min(86dvh,calc((100vw - 28px)*16/9));aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#000;border:1px solid var(--line);box-shadow:0 0 60px rgba(225,6,35,.18)}
+.rl-vid video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
+.rl-side{max-width:340px}
+.rl-side h3{font-family:var(--f-body);font-weight:800;font-size:clamp(22px,2.2vw,32px);line-height:1.25;margin:10px 0 12px}
+.rl-side p{color:var(--dim);line-height:1.7;margin:0 0 18px}
+.rl-x{position:fixed;top:14px;inset-inline-end:14px;z-index:3;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(8,8,8,.7);color:#fff;font-size:24px;line-height:1;cursor:pointer}
+@media (max-width:760px){.rl-side{display:none}.rl-in{padding:0}.rl-vid{height:100dvh;width:100vw;aspect-ratio:auto;border-radius:0;border:0}}
+</style>
+<section class="rl" id="films" aria-labelledby="rl-title">
+  <div class="wrap">
+    <div class="rl-head"><div>
+      <p class="dg-kick" data-i18n="rl.kick">New from the studio</p>
+      <h2 class="h2" id="rl-title" data-i18n="rl.title">Latest motion films</h2>
+      <p class="lede" data-i18n="rl.lede">Motion graphics reels I designed and animated myself with code and AI, from the idea to the sound. Tap any film to play it with sound.</p>
+    </div></div>
+    <div class="rl-row"><article class="rl-card"><button type="button" class="rl-shot" data-rl="identity" aria-label="SAJED STUDIO identity film"><img src="assets/img/reels/identity.webp" alt="" width="600" height="1066" loading="eager" decoding="async"><span class="rl-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span></button><div class="rl-body"><span class="rl-tag"><b>01</b> · <span data-i18n="rl.identity.tag">Identity film</span> · 0:30</span><h3 data-i18n="rl.identity.t">SAJED STUDIO identity film</h3><p data-i18n="rl.identity.d">An Arabic-type identity film: who I am and what I make, from visual identity to motion and AI training.</p></div></article><article class="rl-card"><button type="button" class="rl-shot" data-rl="claude-code-skill" aria-label="Motion skill on Claude Code"><img src="assets/img/reels/claude-code-skill.webp" alt="" width="600" height="1066" loading="eager" decoding="async"><span class="rl-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span></button><div class="rl-body"><span class="rl-tag"><b>02</b> · <span data-i18n="rl.claude-code-skill.tag">Screen recording</span> · 0:17</span><h3 data-i18n="rl.claude-code-skill.t">Motion skill on Claude Code</h3><p data-i18n="rl.claude-code-skill.d">A real screen recording: I install my motion skill on Claude Code and it starts working as a full motion studio.</p><a class="rl-link" href="assets/guide-motion-graphics.pdf" target="_blank" rel="noopener" data-i18n="rl.guide">Skill guide</a></div></article><article class="rl-card"><button type="button" class="rl-shot" data-rl="motion-skill" aria-label="Motion graphics skill"><img src="assets/img/reels/motion-skill.webp" alt="" width="600" height="1066" loading="lazy" decoding="async"><span class="rl-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span></button><div class="rl-body"><span class="rl-tag"><b>03</b> · <span data-i18n="rl.motion-skill.tag">Motion ad</span> · 0:14</span><h3 data-i18n="rl.motion-skill.t">Motion graphics skill</h3><p data-i18n="rl.motion-skill.d">A motion ad with 3D icons and UI cards that introduces the skill and how to get it.</p><a class="rl-link" href="assets/guide-motion-graphics.pdf" target="_blank" rel="noopener" data-i18n="rl.guide">Skill guide</a></div></article><article class="rl-card"><button type="button" class="rl-shot" data-rl="sfx-library" aria-label="68 free sound effects"><img src="assets/img/reels/sfx-library.webp" alt="" width="600" height="1066" loading="lazy" decoding="async"><span class="rl-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span></button><div class="rl-body"><span class="rl-tag"><b>04</b> · <span data-i18n="rl.sfx-library.tag">Sound library</span> · 0:11</span><h3 data-i18n="rl.sfx-library.t">68 free sound effects</h3><p data-i18n="rl.sfx-library.d">Launch reel for the SAJED STUDIO sound library: one folder, 14 categories, free for commercial use.</p><a class="rl-link" href="work/sfx/" target="_blank" rel="noopener" data-i18n="rl.lib">Open the library</a></div></article><article class="rl-card"><button type="button" class="rl-shot" data-rl="montage-claude" aria-label="Pro editing with Claude"><img src="assets/img/reels/montage-claude.webp" alt="" width="600" height="1066" loading="lazy" decoding="async"><span class="rl-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span></button><div class="rl-body"><span class="rl-tag"><b>05</b> · <span data-i18n="rl.montage-claude.tag">Walkthrough</span> · 0:34</span><h3 data-i18n="rl.montage-claude.t">Pro editing with Claude</h3><p data-i18n="rl.montage-claude.d">A step-by-step walkthrough of how a coding agent like Claude Code can edit video like a pro.</p></div></article><article class="rl-card"><button type="button" class="rl-shot" data-rl="motion-dark" aria-label="Cinematic motion"><img src="assets/img/reels/motion-dark.webp" alt="" width="600" height="1066" loading="lazy" decoding="async"><span class="rl-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span></button><div class="rl-body"><span class="rl-tag"><b>06</b> · <span data-i18n="rl.motion-dark.tag">Cinematic cut</span> · 0:14</span><h3 data-i18n="rl.motion-dark.t">Cinematic motion</h3><p data-i18n="rl.motion-dark.d">A dark cinematic cut in crimson: light rings, smooth transitions and animated Arabic type.</p></div></article></div>
+    <p class="rl-note" data-i18n="rl.swipe">Swipe to see all six films.</p>
+  </div>
+  <dialog class="rl-dlg" id="rlDlg" aria-labelledby="rlT"><button class="rl-x" type="button" id="rlX" aria-label="Close">×</button>
+    <div class="rl-in"><div class="rl-vid" id="rlVid"></div><div class="rl-side"><span class="rl-tag" id="rlTag"></span><h3 id="rlT"></h3><p id="rlD"></p><span id="rlL"></span></div></div>
+  </dialog>
+</section>
+<script>
+(()=>{const dlg=document.getElementById('rlDlg');if(!dlg)return;const box=document.getElementById('rlVid');
+ const lite=!!window.__LITE;
+ function open(btn){const slug=btn.dataset.rl,card=btn.closest('.rl-card');
+  const v=document.createElement('video');v.src=(lite?'assets/video/m/reels/':'assets/video/reels/')+slug+'.mp4';v.poster='assets/img/reels/'+slug+'.webp';
+  v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';box.replaceChildren(v);
+  document.getElementById('rlTag').innerHTML=card.querySelector('.rl-tag').innerHTML;document.getElementById('rlT').textContent=card.querySelector('h3').textContent;
+  document.getElementById('rlD').textContent=card.querySelector('p').textContent;const l=card.querySelector('.rl-link');document.getElementById('rlL').replaceChildren(l?l.cloneNode(true):'');
+  document.querySelectorAll('video').forEach(o=>{if(o!==v&&!o.paused)o.pause();});
+  if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
+  const p=v.play();if(p)p.catch(()=>{});}
+ function close(){const v=box.querySelector('video');if(v){v.pause();v.removeAttribute('src');v.load();}box.replaceChildren();}
+ document.querySelectorAll('.rl-shot').forEach(b=>b.addEventListener('click',()=>open(b)));
+ document.getElementById('rlX').addEventListener('click',()=>dlg.close());
+ dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.classList.contains('rl-in'))dlg.close();});
+ dlg.addEventListener('close',close);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){const v=box.querySelector('video');if(v)v.pause();}});
+})();
+</script>
 
 <section class="sec curtain" id="work">
   <div class="wrap">
@@ -1495,6 +1567,7 @@ Object.assign(T.en,{"web.nzuri.tag": "Store redesign · Saudi Arabia", "web.nzur
 Object.assign(T.en,{"res.t": "Free resources", "res.d": "PDF guides you can read or download, and free tools that work in the browser.", "res.pdf": "PDF guides", "res.tools": "Free web tools", "res.tool": "Free web tool", "ds.t": "Design work", "ds.d": "Social media posts, carousels and story ads I designed. Tap any design to view it large.", "ds.st": "Story ads · Instagram 9:16", "ats.k": "For companies · ATS format", "web.d": "Websites I designed and built with AI, from a store redesign to interactive 3D. Each one opens live."});Object.assign(T.ar,{"res.t": "مصادر مجانية", "res.d": "أدلة PDF تقرأها أو تنزّلها، وأدوات مجانية تعمل مباشرة في المتصفح.", "res.pdf": "أدلة PDF", "res.tools": "أدوات ويب مجانية", "res.tool": "أداة ويب مجانية", "ds.t": "أعمال التصميم", "ds.d": "منشورات وكاروسيل وإعلانات ستوري صممتها. اضغط على أي تصميم لعرضه بحجم كبير.", "ds.st": "إعلانات ستوري · إنستغرام 9:16", "ats.k": "للشركات · بصيغة ATS", "pj.sm": "شادي ميديا · تصاميم السوشيال ميديا", "web.d": "مواقع صممتها وبنيتها بالذكاء الاصطناعي، من إعادة تصميم متجر إلى تجارب ثلاثية الأبعاد. كل موقع يفتح مباشرة."});
 Object.assign(T.en,{"pj.title": "Platforms, websites and designs", "pj.lede": "Live products and websites I designed and built, design work, and free resources you can use now.", "web.prompt.t": "Claude + 5 connectors", "web.skills.t": "Claude skills library"});Object.assign(T.ar,{"pj.title": "منصات ومواقع وتصاميم", "pj.lede": "منتجات ومواقع حيّة صمّمتها وبنيتها، وأعمال تصميم، ومصادر مجانية تستفيد منها الآن.", "web.prompt.t": "Claude مع خمس أدوات", "web.skills.t": "مكتبة مهارات Claude"});
 Object.assign(T.en,{"pj.g3.tag": "6 pages · Arabic · New", "pj.g3.t": "Motion graphics skill", "pj.g3.d": "Turn Claude Code, Codex, OpenCode or Antigravity into a pro motion studio, with the skill file ready to install.", "pj.skill": "GET THE SKILL", "web.sfx.tag": "Free library · New", "web.sfx.t": "SAJED STUDIO sound effects", "web.sfx.d": "68 free sound effects in 14 folders: listen, download one, or take the whole pack and install it on Claude.", "web.blender.tag": "Free guide · New", "web.blender.t": "Connect Blender with Claude", "web.blender.d": "A step-by-step guide from install to your first 3D scene built by Claude, no coding needed."});Object.assign(T.ar,{"pj.g3.tag": "6 صفحات · عربي · جديد", "pj.g3.t": "مهارة الموشن جرافيك", "pj.g3.d": "حوّل Claude Code أو Codex أو OpenCode أو Antigravity لاستوديو موشن احترافي، مع ملف المهارة جاهز للتثبيت.", "pj.skill": "نزّل المهارة", "web.sfx.tag": "مكتبة مجانية · جديد", "web.sfx.t": "مكتبة مؤثرات ساجد الصوتية", "web.sfx.d": "68 مؤثر صوتي مجاني في 14 تصنيف: اسمع، نزّل أي مؤثر، أو خذ الحزمة كاملة وثبّتها على Claude.", "web.blender.tag": "دليل مجاني · جديد", "web.blender.t": "اربط Blender مع Claude", "web.blender.d": "دليل خطوة بخطوة من التنزيل لأول مشهد ثلاثي الأبعاد يبنيه Claude، بدون برمجة."});
+Object.assign(T.en,{"rl.kick": "New from the studio", "rl.title": "Latest motion films", "rl.lede": "Motion graphics reels I designed and animated myself with code and AI, from the idea to the sound. Tap any film to play it with sound.", "rl.play": "Play", "rl.guide": "Skill guide", "rl.lib": "Open the library", "rl.close": "Close", "rl.swipe": "Swipe to see all six films.", "nav.films": "Films", "rl.identity.t": "SAJED STUDIO identity film", "rl.identity.d": "An Arabic-type identity film: who I am and what I make, from visual identity to motion and AI training.", "rl.identity.tag": "Identity film", "rl.claude-code-skill.t": "Motion skill on Claude Code", "rl.claude-code-skill.d": "A real screen recording: I install my motion skill on Claude Code and it starts working as a full motion studio.", "rl.claude-code-skill.tag": "Screen recording", "rl.motion-skill.t": "Motion graphics skill", "rl.motion-skill.d": "A motion ad with 3D icons and UI cards that introduces the skill and how to get it.", "rl.motion-skill.tag": "Motion ad", "rl.sfx-library.t": "68 free sound effects", "rl.sfx-library.d": "Launch reel for the SAJED STUDIO sound library: one folder, 14 categories, free for commercial use.", "rl.sfx-library.tag": "Sound library", "rl.montage-claude.t": "Pro editing with Claude", "rl.montage-claude.d": "A step-by-step walkthrough of how a coding agent like Claude Code can edit video like a pro.", "rl.montage-claude.tag": "Walkthrough", "rl.motion-dark.t": "Cinematic motion", "rl.motion-dark.d": "A dark cinematic cut in crimson: light rings, smooth transitions and animated Arabic type.", "rl.motion-dark.tag": "Cinematic cut"});Object.assign(T.ar,{"rl.kick": "جديد من الاستوديو", "rl.title": "أحدث أفلام الموشن", "rl.lede": "ريلز موشن جرافيك صممتها وحرّكتها بنفسي بالكود والذكاء الاصطناعي، من الفكرة لحد الصوت. اضغط على أي فيلم وشغّله بالصوت.", "rl.play": "شغّل", "rl.guide": "دليل المهارة", "rl.lib": "افتح المكتبة", "rl.close": "إغلاق", "rl.swipe": "اسحب لتشوف الأفلام الستة.", "nav.films": "الأفلام", "rl.identity.t": "هوية SAJED STUDIO", "rl.identity.d": "فيلم تعريفي بالخط العربي والحركة: مين أنا وشو بقدّم، من الهوية البصرية للموشن وتدريب أدوات الذكاء الاصطناعي.", "rl.identity.tag": "فيلم تعريفي", "rl.claude-code-skill.t": "مهارة الموشن على Claude Code", "rl.claude-code-skill.d": "تسجيل شاشة حقيقي: بنزّل مهارة الموشن على Claude Code وبيبدأ يشتغل كاستوديو موشن كامل.", "rl.claude-code-skill.tag": "شاشة حقيقية", "rl.motion-skill.t": "سكيل الموشن غرافيك", "rl.motion-skill.d": "إعلان موشن بأيقونات وواجهات ثلاثية الأبعاد بيعرّف بالمهارة وطريقة الحصول عليها.", "rl.motion-skill.tag": "إعلان موشن", "rl.sfx-library.t": "68 مؤثر صوتي مجاناً", "rl.sfx-library.d": "ريل إطلاق مكتبة مؤثرات SAJED STUDIO: مجلد واحد فيه 14 تصنيف، مجاناً للاستخدام التجاري.", "rl.sfx-library.tag": "مكتبة صوتيات", "rl.montage-claude.t": "مونتاج احترافي مع Claude", "rl.montage-claude.d": "شرح عملي خطوة بخطوة: كيف أي وكيل برمجة مثل Claude Code بيعمل مونتاج احترافي.", "rl.montage-claude.tag": "شرح عملي", "rl.motion-dark.t": "فيديوهات موشن احترافية", "rl.motion-dark.d": "نسخة سينمائية داكنة بالأحمر: حلقات ضوء، انتقالات ناعمة، وخط عربي متحرك.", "rl.motion-dark.tag": "نسخة سينمائية"});
 let lang='en';
 window.__ss={get T(){return T},get lang(){return lang},RM};
 try{ const sv=localStorage.getItem('ss-lang'); if(sv==='ar'||(!sv&&/^ar\b/i.test(navigator.language||''))) lang='ar'; }catch(e){}
