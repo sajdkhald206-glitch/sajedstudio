@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>دليل ربط Blender مع Claude — SAJED STUDIO</title>
+<style>
+@font-face{font-family:"Changa";src:url("Changa.ttf");font-weight:200 800;}
+@font-face{font-family:"NotoKufi";src:url("NotoKufi.ttf");font-weight:100 900;}
+:root{
+  --ink:#0E0E10; --crimson:#C1121F; --crimson-dark:#8E0C16; --crimson-soft:#FBEBEC;
+  --gray:#5C5F66; --line:#E6E6E9; --paper:#FFFFFF; --panel:#F7F7F8;
+}
+@page{size:A4;margin:18mm 16mm 20mm 16mm;}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);}
+body{font-family:"NotoKufi","Changa",sans-serif;font-size:10.2pt;line-height:1.78;}
+h1,h2,h3,h4{font-family:"Changa",sans-serif;margin:0;line-height:1.35;}
+p{margin:0 0 8px;}
+.en,code,kbd{direction:ltr;unicode-bidi:isolate;font-family:"DejaVu Sans Mono",monospace;}
+.en{font-family:"Changa","DejaVu Sans",sans-serif;font-weight:600;}
+code{font-size:9pt;background:#F1F1F3;border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--crimson-dark);}
+kbd{white-space:nowrap;font-size:8.8pt;background:#fff;border:1px solid #C9C9CE;border-bottom-width:2px;border-radius:4px;padding:0 6px;}
+.page{page-break-after:always;break-after:page;position:relative;}
+.page:last-child{page-break-after:auto;}
+
+/* watermark */
+.wm{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:0;}
+.wm div{transform:rotate(-32deg);text-align:center;color:var(--crimson);opacity:.09;font-family:"Changa";font-weight:800;line-height:1.1;white-space:nowrap;}
+.wm .a{font-size:88pt;}
+.wm .b{font-size:40pt;letter-spacing:10px;direction:ltr;}
+.content{position:relative;z-index:1;}
+
+/* top bar */
+.bar{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:16px;font-family:"Changa";font-size:9pt;color:var(--gray);}
+.bar .brand{direction:ltr;font-weight:800;letter-spacing:2px;color:var(--ink);}
+.bar .brand b{color:var(--crimson);}
+
+.sec-num{display:inline-block;background:var(--crimson);color:#fff;font-family:"Changa";font-weight:700;font-size:10pt;border-radius:20px;padding:1px 14px;margin-bottom:6px;}
+h2{font-size:21pt;font-weight:800;margin-bottom:4px;}
+h2 .red{color:var(--crimson);}
+.lead{color:var(--gray);font-size:10.5pt;margin-bottom:14px;}
+h3{font-size:13pt;font-weight:700;margin:12px 0 5px;display:flex;align-items:center;gap:8px;}
+h3::before{content:"";width:5px;height:18px;background:var(--crimson);border-radius:2px;display:inline-block;}
+
+/* steps */
+.step{display:flex;gap:12px;margin:0 0 7px;align-items:flex-start;break-inside:avoid;}
+.step .n{flex:0 0 28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-family:"Changa";font-weight:700;display:flex;align-items:center;justify-content:center;font-size:11pt;margin-top:3px;}
+.step .t{flex:1;}
+.step .t b{font-family:"Changa";font-weight:700;}
+
+/* boxes */
+.box,.tip,.warn,.ok{border-radius:10px;padding:8px 13px;margin:8px 0;break-inside:avoid;}
+.box .h,.tip .h,.warn .h,.ok .h{font-family:"Changa";font-weight:800;font-size:11pt;margin-bottom:2px;}
+.tip{background:var(--panel);border-right:5px solid var(--ink);}
+.warn{background:var(--crimson-soft);border-right:5px solid var(--crimson);}
+.warn .h{color:var(--crimson-dark);}
+.ok{background:#EEF7F0;border-right:5px solid #2E7D4F;}
+.ok .h{color:#1F5E3A;}
+
+/* path chips */
+.path{direction:ltr;unicode-bidi:isolate;display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;font-family:"Changa";font-weight:600;font-size:9.6pt;vertical-align:middle;}
+.path span{background:var(--ink);color:#fff;border-radius:5px;padding:0 8px;line-height:1.8;}
+.path i{font-style:normal;color:var(--crimson);font-weight:800;}
+
+pre{direction:ltr;text-align:left;background:#111214;color:#F1F1F1;border-radius:8px;padding:8px 13px;font-family:"DejaVu Sans Mono",monospace;font-size:8.8pt;line-height:1.6;white-space:pre-wrap;word-break:break-all;margin:8px 0;border-left:5px solid var(--crimson);break-inside:avoid;}
+pre .c{color:#9A9AA2;}
+pre .k{color:#FF6B76;}
+
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:9.8pt;break-inside:avoid;}
+th{background:var(--ink);color:#fff;font-family:"Changa";font-weight:700;padding:7px 9px;text-align:right;}
+td{border-bottom:1px solid var(--line);padding:7px 9px;vertical-align:top;}
+tr:nth-child(even) td{background:#FAFAFB;}
+td.k{font-family:"Changa";font-weight:700;white-space:nowrap;}
+
+ul.clean{list-style:none;padding:0;margin:4px 0 8px;}
+ul.clean li{position:relative;padding-right:20px;margin-bottom:4px;}
+ul.clean li::before{content:"";position:absolute;right:2px;top:10px;width:8px;height:8px;background:var(--crimson);border-radius:2px;}
+ul.check li::before{content:"✓";background:none;color:var(--crimson);font-weight:800;top:0;width:auto;height:auto;font-family:"DejaVu Sans";}
+
+.prompt{background:#fff;border:1.5px dashed var(--crimson);border-radius:10px;padding:9px 13px;margin:8px 0;break-inside:avoid;}
+.prompt .lbl{font-family:"Changa";font-weight:700;color:var(--crimson);font-size:9.5pt;}
+
+/* flow diagram */
+.flow{display:flex;align-items:stretch;gap:6px;margin:14px 0;direction:rtl;}
+.flow .node{flex:1;border:2px solid var(--ink);border-radius:10px;padding:8px 6px;text-align:center;font-family:"Changa";font-size:9.5pt;line-height:1.5;background:#fff;}
+.flow .node b{display:block;font-size:10.5pt;}
+.flow .node.red{border-color:var(--crimson);background:var(--crimson-soft);}
+.flow .arr{display:flex;align-items:center;color:var(--crimson);font-weight:800;font-size:16pt;font-family:"DejaVu Sans";}
+
+.two{display:flex;gap:12px;}
+.two > div{flex:1;}
+.card{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;break-inside:avoid;}
+.card.hot{border-color:var(--crimson);}
+.tag{display:inline-block;font-family:"Changa";font-size:8.5pt;font-weight:700;border-radius:12px;padding:0 9px;background:var(--ink);color:#fff;}
+.tag.red{background:var(--crimson);}
+
+/* cover */
+.cover{height:257mm;display:flex;flex-direction:column;justify-content:space-between;}
+.cover .top{direction:ltr;display:flex;justify-content:space-between;font-family:"Changa";font-weight:800;letter-spacing:3px;font-size:11pt;}
+.cover .top b{color:var(--crimson);}
+.cover .mid{margin-top:20mm;}
+.cover .kicker{font-family:"Changa";color:var(--crimson);font-weight:700;font-size:13pt;letter-spacing:1px;}
+.cover h1{font-size:44pt;font-weight:800;line-height:1.2;margin:8px 0 6px;}
+.cover h1 .r{color:var(--crimson);}
+.cover .sub{font-size:13pt;color:var(--gray);max-width:150mm;}
+.cover .stripe{height:10px;background:linear-gradient(90deg,var(--crimson) 0 35%,var(--ink) 35% 100%);border-radius:5px;margin:16px 0;}
+.cover .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;}
+.cover .meta span{border:1.5px solid var(--ink);border-radius:20px;padding:2px 14px;font-family:"Changa";font-weight:600;font-size:10pt;}
+.cover .bottom{display:flex;justify-content:space-between;align-items:flex-end;border-top:2px solid var(--ink);padding-top:10px;}
+.cover .bottom .nm{font-family:"Changa";font-weight:800;font-size:15pt;}
+.cover .bottom .nm small{display:block;font-weight:500;font-size:10pt;color:var(--gray);}
+.logo{width:64px;height:64px;border-radius:14px;background:var(--ink);position:relative;display:flex;align-items:center;justify-content:center;color:#fff;font-family:"Changa";font-weight:800;font-size:34pt;overflow:hidden;}
+.logo::after{content:"";position:absolute;width:120%;height:5px;background:var(--crimson);transform:rotate(-35deg);box-shadow:0 0 10px var(--crimson);}
+
+.toc{counter-reset:t;margin-top:6px;}
+.toc div{display:flex;justify-content:space-between;border-bottom:1px dotted #BDBDC2;padding:6px 0;font-family:"Changa";font-size:11.5pt;}
+.toc div span.n{color:var(--crimson);font-weight:800;margin-left:10px;}
+.small{font-size:9pt;color:var(--gray);}
+
+@media screen{
+ html{color-scheme:light;background:#ECECEF;}
+ body{max-width:820px;margin:0 auto;}
+ .page{background:#fff;margin:18px 12px;padding:28px clamp(16px,4vw,44px);border-radius:14px;box-shadow:0 4px 24px rgba(0,0,0,.08);overflow-x:clip;}
+ .cover{height:auto;min-height:80vh;gap:24px;}
+ .cover .mid{margin-top:10px;}
+ .cover h1{font-size:clamp(34px,8vw,58px);}
+ pre,table{overflow-x:auto;}
+}
+@media screen and (max-width:640px){
+ body{font-size:15px;}
+ .flow{flex-direction:column;}
+ .flow .arr{justify-content:center;transform:rotate(-90deg);}
+ .two{flex-direction:column;}
+ h2{font-size:24px;}
+ table{font-size:13px;}
+ td.k{white-space:normal;}
+ .wm .a{font-size:56pt;} .wm .b{font-size:24pt;}
+}
+</style>
+</head>
+<body><a href="../../" style="position:fixed;top:12px;inset-inline-start:12px;z-index:99;background:#0e0b0c;color:#fff;font:700 13px system-ui,sans-serif;padding:9px 14px;border-radius:30px;text-decoration:none">SAJED STUDIO ←</a>
+
+<div class="wm"><div><div class="a">ساجد سعد</div><div class="b">SAJED STUDIO</div></div></div>
+
+<!-- ============ COVER ============ -->
+<section class="page content">
+ <div class="cover">
+  <div class="top"><span>SAJED <b>STUDIO</b></span><span style="font-weight:500;letter-spacing:1px">2026</span></div>
+  <div class="mid">
+   <div class="kicker">دليل عملي خطوة بخطوة</div>
+   <h1>اربط <span class="r">Blender</span><br>مع <span class="r">Claude</span></h1>
+   <div class="stripe"></div>
+   <p class="sub">من تنزيل البرامج على اللابتوب، إلى تفعيل الاتصال وفتح الإنترنت داخل بلندر، إلى أول أمر يبني لك مشهدًا ثلاثي الأبعاد كامل، مع أوامر جاهزة تخلّي الشغل يطلع احترافي.</p>
+   <div class="meta"><span>ويندوز وماك</span><span>بدون برمجة</span><span>تقريبًا 15 دقيقة</span><span>مجاني</span></div>
+  </div>
+  <div class="bottom">
+   <div class="nm">ساجد سعد<small>Multimedia Designer · AI Creative</small></div>
+   <div class="logo">S</div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TOC + IDEA ============ -->
+<section class="page content">
+ <div class="bar"><span>المحتويات والفكرة</span><span class="brand">SAJED <b>STUDIO</b></span></div>
+ <h2>شو رح <span class="red">نتعلّم؟</span></h2>
+ <div class="toc">
+  <div><span><span class="n">01</span>الفكرة ببساطة: كيف بيحكي Claude مع بلندر</span><span>2</span></div>
+  <div><span><span class="n">02</span>المتطلبات وقائمة التجهيز</span><span>3</span></div>
+  <div><span><span class="n">03</span>تنزيل Blender و Claude Desktop</span><span>4</span></div>
+  <div><span><span class="n">04</span>إضافة موصّل Blender داخل Claude</span><span>5</span></div>
+  <div><span><span class="n">05</span>تثبيت إضافة MCP داخل بلندر (السحب مرتين)</span><span>6</span></div>
+  <div><span><span class="n">06</span>فتح النت: Allow Online Access + البحث في Claude</span><span>7</span></div>
+  <div><span><span class="n">07</span>تشغيل السيرفر وأول اختبار</span><span>8</span></div>
+  <div><span><span class="n">08</span>الطريقة البديلة القوية: MCP for Blender</span><span>9</span></div>
+  <div><span><span class="n">09</span>كيف تخلّي Claude يشتغل باحتراف + أوامر جاهزة</span><span>12</span></div>
+  <div><span><span class="n">10</span>الأمان وحماية ملفاتك</span><span>14</span></div>
+  <div><span><span class="n">11</span>حل المشاكل الشائعة</span><span>15</span></div>
+  <div><span><span class="n">12</span>قائمة الفحص النهائية</span><span>16</span></div>
+ </div>
+
+ <h3>الفكرة ببساطة</h3>
+ <p>Claude لحاله ما بيقدر يلمس بلندر. اللي بيربطهم اسمه <b class="en">MCP</b> (بروتوكول بيخلي Claude يستخدم برامج على جهازك). الطريق كالتالي:</p>
+ <div class="flow">
+  <div class="node"><b>أنت</b>تكتب طلبك بالعربي</div><div class="arr">←</div>
+  <div class="node red"><b>Claude Desktop</b>يفهم ويخطط</div><div class="arr">←</div>
+  <div class="node"><b>MCP Server</b>المترجم بينهم</div><div class="arr">←</div>
+  <div class="node red"><b>إضافة بلندر</b>localhost:9876</div><div class="arr">←</div>
+  <div class="node"><b>Blender</b>ينفّذ قدامك</div>
+ </div>
+ <p>كل شي بيصير <b>على نفس اللابتوب</b>: Claude بيكتب كود بايثون، والإضافة جوا بلندر بتنفّذه على المشهد المفتوح، وبترجع النتيجة لـ Claude عشان يكمّل.</p>
+ <div class="warn"><div class="h">مهم جدًا قبل ما تبدأ</div>
+ الربط بيشتغل بس من تطبيق <b>Claude Desktop</b> على اللابتوب. ما بيشتغل من موقع claude.ai بالمتصفح، ولا من تطبيق الجوال، لأن بلندر لازم يكون شغّال على نفس الجهاز.</div>
+</section>
+
+<!-- ============ REQUIREMENTS ============ -->
+<section class="page content">
+ <div class="bar"><span>02 — المتطلبات</span><span class="brand">SAJED <b>STUDIO</b></span></div>
+ <span class="sec-num">02</span>
+ <h2>شو <span class="red">بتحتاج؟</span></h2>
+ <p class="lead">جهّز هالأشياء قبل أي خطوة، عشان ما تعلق بالنص.</p>
+
+ <table>
+  <tr><th style="width:30%">العنصر</th><th>التفاصيل</th></tr>
+  <tr><td class="k">لابتوب</td><td>ويندوز 10/11 أو ماك. رام 8 جيجا كحد أدنى، و16 أفضل للمشاهد الثقيلة. كرت شاشة منفصل بيسرّع الرندر بس مش شرط.</td></tr>
+  <tr><td class="k">إنترنت</td><td>للتنزيل والتثبيت أول مرة، ولأن Claude نفسه بيشتغل أونلاين.</td></tr>
+  <tr><td class="k">Blender</td><td><b>الإصدار 5.1 أو أحدث</b> (مجاني من <span class="en">blender.org/download</span>). الإضافة الرسمية ما بتنثبّت على إصدار أقدم.</td></tr>
+  <tr><td class="k">Claude Desktop</td><td>تطبيق Claude للكمبيوتر من <span class="en">claude.ai/download</span>، وبيشتغل على أي خطة، حتى المجانية.</td></tr>
+  <tr><td class="k">حساب Claude</td><td>نفس حسابك اللي على الجوال. سجّل دخول فيه بالتطبيق.</td></tr>
+  <tr><td class="k">للطريقة البديلة فقط</td><td>أداة <span class="en">uv</span> (بتنثبّت بأمر واحد، بنشرحها بالقسم 08).</td></tr>
+ </table>
+
+ <div class="tip"><div class="h">ليش 5.1 وليس 4.2؟</div>
+ بعض الشروحات بتقول بلندر 4.2 بيكفي، بس ملف الإضافة الرسمية من Blender Lab محدد فيه 5.1 كأقل إصدار. عشان ما تضيّع وقتك: نزّل آخر إصدار ثابت وخلص.</div>
+
+ <h3>الطريقتين المتاحتين، شو الفرق؟</h3>
+ <div class="two">
+  <div class="card hot"><span class="tag red">الرسمية · ننصح بالبداية فيها</span>
+   <h4 style="margin:6px 0 2px;font-size:12pt">موصّل Blender من Blender Lab</h4>
+   <ul class="clean small">
+    <li>مصنوعة من مطوري بلندر نفسهم، وموجودة في دليل موصلات Claude.</li>
+    <li>تثبيت بضغطات بدون أوامر.</li>
+    <li>ممتازة لفهم المشهد، تعديل جماعي، كتابة سكربتات، وبناء أشكال عن طريق بايثون.</li>
+   </ul></div>
+  <div class="card"><span class="tag">المجتمعية · للقوة الإضافية</span>
+   <h4 style="margin:6px 0 2px;font-size:12pt">MCP for Blender</h4>
+   <ul class="clean small">
+    <li>مشروع مفتوح المصدر (كان اسمه blender-mcp).</li>
+    <li>بيشوف المشهد بلقطات شاشة، وبيجيب أصول من Poly Haven وSketchfab.</li>
+    <li>بيولّد موديلات 3D بالذكاء الاصطناعي (Hunyuan3D وغيرها).</li>
+   </ul></div>
+ </div>
+ <div class="warn"><div class="h">قاعدة ذهبية</div>شغّل <b>طريقة وحدة بس</b> بنفس الوقت. الاثنتين بيستخدموا نفس المنفذ 9876 وبيتعارضوا.</div>
+</section>
+
+<!-- ============ DOWNLOAD ============ -->
+<section class="page content">
+ <div class="bar"><span>03 — التنزيل والتثبيت</span><span class="brand">SAJED <b>STUDIO</b></span></div>
+ <span class="sec-num">03</span>
+ <h2>نزّل <span class="red">البرنامجين</span></h2>
+ <p class="lead">خطوات حرفية، بالترتيب.</p>
+
+ <h3>أ) تثبيت Blender</h3>
+ <div class="step"><div class="n">1</div><div class="t">افتح المتصفح على اللابتوب وروح على <span class="en">blender.org/download</span></div></div>
+ <div class="step"><div class="n">2</div><div class="t">اضغط زر التنزيل الكبير. الموقع بيختار نسخة نظامك تلقائيًا (Windows Installer أو macOS). تأكد إن الرقم 5.1 أو أعلى.</div></div>
+ <div class="step"><div class="n">3</div><div class="t"><b>ويندوز:</b> شغّل ملف <span class="en">.msi</span> واضغط Next لحد Install ثم Finish.<br><b>ماك:</b> افتح ملف <span class="en">.dmg</span> واسحب أيقونة Blender لمجلد Applications.</div></div>
+ <div class="step"><div class="n">4</div><div class="t">افتح بلندر مرة وحدة للتأكد إنه شغّال، ثم سكّره مؤقتًا.</div></div>
+
+ <h3>اعرف إصدار بلندر عندك</h3>
+ <div class="step"><div class="n">1</div><div class="t">افتح بلندر، رقم الإصدار بيطلع على شاشة البداية (Splash) أو بأسفل يمين الشاشة.</div></div>
+ <div class="step"><div class="n">2</div><div class="t">أو من القائمة: <span class="path"><span>Help</span><i>›</i><span>About Blender</span></span></div></div>
+
+ <h3>ب) تثبيت Claude Desktop</h3>
+ <div class="step"><div class="n">1</div><div class="t">روح على <span class="en">claude.ai/download</span> ونزّل نسخة Windows أو Mac.</div></div>
+ <div class="step"><div class="n">2</div><div class="t">ثبّت التطبيق وافتحه.</div></div>
+ <div class="step"><div class="n">3</div><div class="t">سجّل دخول بنفس إيميل حسابك (نفس اللي على الجوال)، عشان تظهر محادثاتك ومشاريعك.</div></div>
+ <div class="step"><div class="n">4</div><div class="t">تأكد إن التطبيق محدّث: لو ظهر إشعار تحديث، حدّث وأعد التشغيل.</div></div>
+
+ <div class="ok"><div class="h">علامة النجاح</div>عندك الآن بلندر 5.1+ بيفتح، و Claude Desktop مسجّل دخول. ننتقل للربط.</div>
+
+ <div class="tip"><div class="h">نصيحة تنظيم</div>اعمل مجلد على سطح المكتب اسمه <span class="en">Blender-Claude</span> واحفظ فيه كل مشاريع التجربة. أي شي بتجربه مع Claude خليه على <b>نسخة</b> من المشروع، مش على الأصلي.</div>
+</section>
+
+<!-- ============ CONNECTOR ============ -->
+<section class="page content">
+ <div class="bar"><span>04 — الموصّل داخل Claude</span><span class="brand">SAJED <b>STUDIO</b></span></div>
+ <span class="sec-num">04</span>
+ <h2>أضف موصّل <span class="red">Blender</span> في Claude</h2>
+ <p class="lead">هاي الخطوة بتعرّف Claude على بلندر. بتعملها مرة وحدة بس.</p>
+
+ <div class="step"><div class="n">1</div><div class="t">افتح <b>Claude Desktop</b> على اللابتوب.</div></div>
+ <div class="step"><div class="n">2</div><div class="t">روح على: <span class="path"><span>Customize</span><i>›</i><span>Connectors</span></span><br><span class="small">في بعض الإصدارات بتلاقيها تحت <span class="path"><span>Settings</span><i>›</i><span>Connectors</span></span>. نفس الشي.</span></div></div>
+ <div class="step"><div class="n">3</div><div class="t">بخانة البحث اكتب <code>Blender</code></div></div>
+ <div class="step"><div class="n">4</div><div class="t">اختار الموصّل اللي صانعه <b>Blender Lab</b> (عليه علامة تحقق من Anthropic). لا تختار أي شي ثاني بنفس الاسم.</div></div>
+ <div class="step"><div class="n">5</div><div class="t">اضغط <b class="en">Add</b> (أو Install) وانتظر لحد ما يخلص.</div></div>
+ <div class="step"><div class="n">6</div><div class="t">لو طلب تأكيد صلاحيات، وافق.</div></div>
+
+ <div class="warn"><div class="h">انتبه</div>هيك جهّزت جهة Claude بس. لسا ما رح يشتغل، لأن بلندر لازم يكون فيه إضافة شغّالة تستقبل الأوامر. هاد القسم الجاي.</div>
+
+ <h3>شو اللي صار ورا الكواليس؟</h3>
+ <p>Claude Desktop نزّل حزمة صغيرة (سيرفر MCP) بتشتغل على جهازك. هاي الحزمة بتحاول تتصل ببلندر على العنوان <code>localhost</code> والمنفذ <code>9876</code>. يعني الاتصال داخلي جوا اللابتوب، ومش طالع على الإنترنت.</p>
+ <div class="tip"><div class="h">معلومة لمستخدمي Claude Code</div>Claude Code ما بياخد الموصّل من Claude Desktop تلقائيًا. لو بدك تستخدمه، بتضيف السيرفر يدويًا بأمر <code>claude mcp add</code> وتتأكد بأمر <code>/mcp</code>. للمصممين: Claude Desktop بيكفي.</div>
+</section>
+
+<!-- ============ ADD-ON ============ -->
+<section class="page content">
+ <div class="bar"><span>05 — الإضافة داخل بلندر</span><span class="brand">SAJED <b>STUDIO</b></span></div>
+ <span class="sec-num">05</span>
+ <h2>ثبّت إضافة <span class="red">MCP</span> في بلندر</h2>
+ <p class="lead">هون أكثر غلطة بيقع فيها الناس: لازم تسحب الرابط <b>مرتين</b>.</p>
+
+ <div class="step"><div class="n">1</div><div class="t">افتح <b>بلندر</b> (مش ضروري مكبّر الشاشة كلها).</div></div>
+ <div class="step"><div class="n">2</div><div class="t">افتح المتصفح جنبه على صفحة سيرفر MCP الرسمية:<br><span class="en">blender.org/lab/mcp-server</span><br><span class="small">رتّب الشاشة: المتصفح بنص، وبلندر بالنص الثاني.</span></div></div>
+ <div class="step"><div class="n">3</div><div class="t"><b>السحبة الأولى:</b> اضغط مطوّل على رابط التثبيت (Install / Get Add-on) واسحبه وأفلته جوا نافذة بلندر. بلندر رح يسألك تضيف مستودع الإضافات <span class="en">lab</span>، اضغط <b>موافقة</b>.</div></div>
+ <div class="step"><div class="n">4</div><div class="t"><b>السحبة الثانية:</b> اسحب <b>نفس الرابط</b> مرة ثانية جوا بلندر. هالمرة بتنثبّت الإضافة نفسها.</div></div>
+ <div class="step"><div class="n">5</div><div class="t">تأكد إنها انثبتت: <span class="path"><span>Edit</span><i>›</i><span>Preferences</span><i>›</i><span>Add-ons</span></span> وابحث عن <code>MCP</code>. لازم تلاقيها باسم <b>MCP</b> والصيانة من Blender Lab، وجنبها علامة تفعيل ✓.</div></div>
+
+ <div class="ok"><div class="h">ليش مرتين؟</div>السحبة الأولى بتضيف "المكتبة" اللي فيها الإضافة، والثانية بتنزّل الإضافة. لو سحبت مرة وحدة، رح تلاقي المستودع بس بدون إضافة.</div>
+
+ <h3>طريقة بديلة لو السحب ما زبط</h3>
+ <div class="step"><div class="n">1</div><div class="t">نزّل ملف الإضافة (zip) من نفس الصفحة على جهازك، <b>بدون فك الضغط</b>.</div></div>
+ <div class="step"><div class="n">2</div><div class="t">ببلندر: <span class="path"><span>Edit</span><i>›</i><span>Preferences</span><i>›</i><span>Add-ons</span></span> ثم من سهم القائمة ▾ بالزاوية اختار <span class="en">Install from Disk…</span></div></div>
+ <div class="step"><div class="n">3</div><div class="t">اختار ملف zip واضغط Install، ثم فعّل علامة ✓ جنب الإضافة.</div></div>
+
+ <div class="tip"><div class="h">التحديثات</div>بلندر بيعطيك تنبيه بشريط الحالة لما يطلع تحديث للإضافة. حدّثها أول بأول.</div>
+</section>
+
+<!-- ============ ONLINE ACCESS ============ -->
+<section class="page content">
+ <div class="bar"><span>06 — فتح النت</span><span class="brand">SAJED <b>STUDIO</b></span></div>
+ <span class="sec-num">06</span>
+ <h2>كيف تفتح <span class="red">النت</span></h2>
+ <p class="lead">فيه مفتاحين: واحد ببلندر (إجباري)، وواحد في Claude (اختياري وبيفيد).</p>
+
+ <h3>أ) داخل بلندر: Allow Online Access (إجباري)</h3>
+ <p>بلندر بيقفل أي اتصال شبكة افتراضيًا لحماية جهازك، والإضافة الرسمية بتحترم هالقفل. فلو ما فتحته، السيرفر ما رح يشتغل، حتى لو الاتصال كله داخلي على جهازك.</p>
+ <div class="step"><div class="n">1</div><div class="t">افتح: <span class="path"><span>Edit</span><i>›</i><span>Preferences</span></span></div></div>
+ <div class="step"><div class="n">2</div><div class="t">من القائمة الجانبية اختار <b class="en">System</b></div></div>
+ <div class="step"><div class="n">3</div><div class="t">انزل لقسم <b class="en">Network</b></div></div>
+ <div class="step"><div class="n">4</div><div class="t">فعّل مربع <b class="en">Allow Online Access</b> ✓</div></div>
+ <div class="step"><div class="n">5</div><div class="t">الإعدادات بتنحفظ تلقائيًا عادة. لو مش متأكد، من قائمة ☰ أسفل يسار نافذة Preferences اختار <span class="en">Save Preferences</span>.</div></div>
+
+ <div class="warn"><div class="h">رسالة الخطأ اللي بتعني إنك نسيت هالخطوة</div>
+ <span class="en">Online access must be enabled in the system preferences</span><br>لو طلعتلك، ارجع للخطوات فوق.</div>
+
+ <div class="tip"><div class="h">جدار الحماية في ويندوز</div>أول مرة يشتغل السيرفر، ممكن ويندوز يسألك تسمح لبلندر بالشبكة. اختار <b>الشبكات الخاصة (Private)</b> واسمح. لا تفتحه للشبكات العامة.</div>
+
+ <h3>ب) داخل Claude: البحث في الويب (اختياري)</h3>
+ <p>هاد بيخلي Claude يدوّر على مراجع، ألوان، مقاسات حقيقية لمنتج، أو حل مشكلة في بلندر أثناء الشغل.</p>
+ <div class="step"><div class="n">1</div><div class="t">بأي محادثة في Claude Desktop، اضغط زر الأدوات جنب خانة الكتابة (أيقونة <b>+</b> أو أيقونة الإعدادات/الأدوات حسب الإصدار).</div></div>
+ <div class="step"><div class="n">2</div><div class="t">فعّل <b class="en">Web search</b>.</div></div>
+ <div class="step"><div class="n">3</div><div class="t">من نفس القائمة تأكد إن موصّل <b>Blender</b> مفعّل للمحادثة.</div></div>
+</section>
+
+<!-- ============ START SERVER ============ -->
+<section class="page content">
+ <div class="bar"><span>07 — التشغيل والاختبار</span><span class="brand">SAJED <b>STUDIO</b></span></div>
+ <span class="sec-num">07</span>
+ <h2>شغّل السيرفر <span class="red">واختبر</span></h2>
+ <p class="lead">هاي الخطوات بتعيدها كل مرة بتبدأ شغل (إلا إذا فعّلت التشغيل التلقائي).</p>
+
+ <h3>تشغيل سيرفر MCP</h3>
+ <div class="step"><div class="n">1</div><div class="t">افتح مشروعك ببلندر (أو مشهد جديد للتجربة).</div></div>
+ <div class="step"><div class="n">2</div><div class="t">روح: <span class="path"><span>Edit</span><i>›</i><span>Preferences</span><i>›</i><span>Add-ons</span><i>›</i><span>MCP</span></span> وافتح تفاصيل الإضافة بسهم ▸</div></div>
+ <div class="step"><div class="n">3</div><div class="t">بتلاقي: <span class="en">Host: localhost</span> و <span class="en">Port: 9876</span>. <b>لا تغيّرهم.</b></div></div>
+ <div class="step"><div class="n">4</div><div class="t">اضغط زر تشغيل السيرفر (<span class="en">Start MCP Server</span>).</div></div>
+ <div class="step"><div class="n">5</div><div class="t">فعّل <b class="en">Auto Start</b> ✓ عشان يشتغل لحاله كل مرة بتفتح بلندر.</div></div>
+ <div class="step"><div class="n">6</div><div class="t">لازم تظهر رسالة <b class="en">Server is running</b>. هيك جهة بلندر جاهزة.</div></div>
+
+ <h3>إعادة تشغيل Claude</h3>
+ <div class="step"><div class="n">1</div><div class="t">سكّر Claude Desktop <b>بالكامل</b>: ويندوز من أيقونة Claude بجانب الساعة (System Tray) ثم Quit. ماك من شريط القوائم أو <kbd>Cmd + Q</kbd>. إغلاق النافذة بس ما بيكفي.</div></div>
+ <div class="step"><div class="n">2</div><div class="t">افتحه من جديد وابدأ محادثة جديدة.</div></div>
+
+ <h3>أول اختبار</h3>
+ <div class="prompt"><div class="lbl">اكتب لـ Claude:</div>شو الموجود في مشهد بلندر المفتوح عندي؟ اعطيني قائمة بكل العناصر.</div>
+ <p>رح يطلب منك Claude إذن استخدام أداة Blender. اختار السماح (مرة وحدة أو دائمًا للمحادثة). لو المشهد جديد، لازم يرد عليك بثلاث عناصر: <span class="en">Camera</span> و <span class="en">Cube</span> و <span class="en">Light</span>.</p>
+ <div class="ok"><div class="h">مبروك</div>لو ذكر العناصر الثلاثة، الربط شغّال 100٪. جرّب الحين: "غيّر لون المكعب لأحمر قرمزي لامع، وكبّره مرتين".</div>
+ <div class="warn"><div class="h">لا تنسَ الحفظ</div>تعديلات Claude بتصير على المشهد المفتوح بس. ما بتنحفظ بالملف إلا لما تضغط <kbd>Ctrl + S</kbd> (ماك <kbd>Cmd + S</kbd>).</div>
+</section>
+
+<!-- ============ ALT ROUTE 1 ============ -->
+<section class="page content">
+ <div class="bar"><span>08 — الطريقة البديلة</span><span class="brand">SAJED <b>STUDIO</b></span></div>
+ <span class="sec-num">08</span>
+ <h2>الطريقة البديلة: <span class="red">MCP for Blender</span></h2>
+ <p class="lead">استخدمها لو بدك ميزات إضافية: لقطات شاشة للمشهد، أصول جاهزة، وتوليد موديلات بالذكاء الاصطناعي. أو لو بلندر عندك أقدم من 5.1 (بتشتغل من 3.0).</p>
+ <div class="warn"><div class="h">قبل ما تبدأ</div>عطّل الطريقة الرسمية: أوقف السيرفر من إضافة MCP الرسمية وشيل علامة التفعيل عنها، وعطّل موصّل Blender من Connectors. طريقة وحدة بس بنفس الوقت.</div>
+
+ <h3>الخيار السريع: أمر واحد يجهّز كل شي</h3>
+ <p><b>ويندوز:</b> افتح قائمة ابدأ، اكتب <code>PowerShell</code> وافتحه، والصق:</p>
+<pre>irm https://www.mcp-for-blender.com/install.ps1 | iex</pre>
+ <p><b>ماك:</b> افتح تطبيق Terminal والصق:</p>
+<pre>curl -LsSf https://www.mcp-for-blender.com/install.sh | sh</pre>
+ <p>الأمر بيثبّت أداة <span class="en">uv</span> لو مش موجودة، وبيدوّر على Claude Desktop عندك، وبيسألك شو بدك تجهّز. اختار Claude Desktop.</p>
+
+ <h3>الخيار اليدوي (لو بدك تفهم كل خطوة)</h3>
+ <div class="step"><div class="n">1</div><div class="t"><b>ثبّت uv</b> بالطريقة الرسمية (مش عن طريق pip):</div></div>
+<pre><span class="c"># Windows (PowerShell)</span>
+winget install --id=astral-sh.uv -e
+<span class="c"># macOS</span>
+brew install uv</pre>
+ <p class="small">بعدها سكّر الطرفية وافتح وحدة جديدة.</p>
+ <h3>أماكن ملف الإعداد</h3>
+ <table>
+  <tr><th style="width:22%">النظام</th><th>المسار</th></tr>
+  <tr><td class="k">Windows</td><td><code>%APPDATA%\Claude\claude_desktop_config.json</code></td></tr>
+  <tr><td class="k">macOS</td><td><code>~/Library/Application Support/Claude/claude_desktop_config.json</code></td></tr>
+ </table>
+
+</section>
+
+<!-- ============ ALT ROUTE 2 ============ -->
+<section class="page content">
+ <div class="bar"><span>08 — الطريقة البديلة (تكملة)</span><span class="brand">SAJED <b>STUDIO</b></span></div>
+ <div class="step"><div class="n">2</div><div class="t"><b>ضيف السيرفر لـ Claude Desktop:</b> <span class="path"><span>Settings</span><i>›</i><span>Developer</span><i>›</i><span>Edit Config</span></span> رح يفتح ملف <code>claude_desktop_config.json</code>. حط فيه:</div></div>
+<pre>{
+  <span class="k">"mcpServers"</span>: {
+    <span class="k">"blender"</span>: {
+      "command": "uvx",
+      "args": ["mcp-for-blender"]
+    }
+  }
+}</pre>
+ <p class="small">لو الملف فيه سيرفرات ثانية، ضيف <code>"blender": {...}</code> جوا <code>mcpServers</code> بدون ما تمسح الموجود، وانتبه للفواصل. احفظ الملف.</p>
+ <div class="step"><div class="n">3</div><div class="t"><b>ثبّت الإضافة ببلندر</b> بأمر:</div></div>
+<pre>uvx mcp-for-blender install-addon</pre>
+ <div class="step"><div class="n">4</div><div class="t">ببلندر: <span class="path"><span>Edit</span><i>›</i><span>Preferences</span><i>›</i><span>Add-ons</span></span> فعّل <b class="en">Interface: MCP for Blender</b> ✓<br><span class="small">لو ما ظهرت: أعد تشغيل بلندر، أو ثبّت ملف <code>addon.py</code> من <span class="en">Install from Disk…</span></span></div></div>
+ <div class="step"><div class="n">5</div><div class="t">بنافذة العرض ثلاثي الأبعاد اضغط <kbd>N</kbd> لفتح الشريط الجانبي، وافتح تبويب <b class="en">MCP for Blender</b>.</div></div>
+ <div class="step"><div class="n">6</div><div class="t">فعّل الميزات اللي بدك إياها (مثل <span class="en">Poly Haven</span>)، واضغط <b class="en">Connect to Claude</b>. لو السيرفر مش شغّال اضغط <span class="en">Start MCP Server</span>.</div></div>
+ <div class="step"><div class="n">7</div><div class="t">سكّر Claude Desktop بالكامل وافتحه، وجرّب نفس أمر الاختبار.</div></div>
+
+ <div class="warn"><div class="h">لا تشغّل الأمر uvx mcp-for-blender بالطرفية بنفسك</div>Claude Desktop هو اللي بيشغّله تلقائيًا من ملف الإعداد. تشغيله يدوي بيعمل نسخة ثانية وبيصير تعارض.</div>
+
+</section>
+<section class="page content">
+ <div class="bar"><span>08 — ميزات الطريقة البديلة</span><span class="brand">SAJED <b>STUDIO</b></span></div>
+ <h2>ميزات <span class="red">الطريقة البديلة</span></h2>
+ <p class="lead">هاي الأدوات اللي بيصير Claude يستخدمها لما تشتغل بـ MCP for Blender.</p>
+ <h3>شو بتقدر تعمل الطريقة هاي؟</h3>
+ <table>
+  <tr><th style="width:32%">الأداة</th><th>شو بتعمل</th></tr>
+  <tr><td class="k en">execute_blender_code</td><td>تنفّذ كود بايثون على المشهد: إنشاء عناصر، خامات، إضاءة، أنيميشن.</td></tr>
+  <tr><td class="k en">look</td><td>تاخد لقطة للمشهد أو الكاميرا (Solid، Material، Rendered، Wireframe) عشان Claude "يشوف" نتيجته ويصلّحها.</td></tr>
+  <tr><td class="k en">get_scene_info</td><td>تعرض كل العناصر وتفاصيل المشهد.</td></tr>
+  <tr><td class="k en">search / import_asset</td><td>تجيب أصول جاهزة من Poly Haven وSketchfab وPoly Pizza.</td></tr>
+  <tr><td class="k en">generate_3d</td><td>توليد موديل 3D بالذكاء الاصطناعي (Hunyuan3D، Tripo، Hyper3D، Meshy). بعضها بيحتاج مفتاح API.</td></tr>
+ </table>
+ <div class="tip"><div class="h">نصيحة</div>بأدوات توليد 3D، ابدأ بـ <b>Hunyuan3D</b> لأنه من النماذج الصينية القوية. ولما تنزّل خامات من Poly Haven اطلب دقة 1k أو 2k، لأن الدقة العالية ممكن تجمّد بلندر.</div>
+</section>
+
+<!-- ============ PRO WORKFLOW 1 ============ -->
+<section class="page content">
+ <div class="bar"><span>09 — الشغل الاحترافي</span><span class="brand">SAJED <b>STUDIO</b></span></div>
+ <span class="sec-num">09</span>
+ <h2>خلّي Claude يشتغل <span class="red">باحتراف</span></h2>
+ <p class="lead">الفرق بين نتيجة عادية ونتيجة احترافية هو طريقة الطلب. هاي القواعد اللي بتفرق.</p>
+
+ <h3>سير العمل الاحترافي (6 مراحل)</h3>
+ <table>
+  <tr><th style="width:20%">المرحلة</th><th>شو تطلب</th></tr>
+  <tr><td class="k">1. التخطيط</td><td>"قبل ما تنفّذ، اعطيني خطة المشهد: العناصر، المقاسات، الإضاءة، الكاميرا."</td></tr>
+  <tr><td class="k">2. الهيكل</td><td>الأشكال الأساسية بس (Blockout) بمقاسات حقيقية.</td></tr>
+  <tr><td class="k">3. الخامات</td><td>ألوان وخامات (معدن، زجاج، قماش) بقيم واضحة.</td></tr>
+  <tr><td class="k">4. الإضاءة</td><td>إضاءة استوديو أو طبيعية، وزاوية الكاميرا والعدسة.</td></tr>
+  <tr><td class="k">5. الحركة</td><td>أنيميشن الكاميرا أو المنتج، وعدد الفريمات.</td></tr>
+  <tr><td class="k">6. الرندر</td><td>إعدادات الإخراج: المحرك، الدقة، المقاس (عمودي 1080×1920 للريلز).</td></tr>
+ </table>
+
+ <h3>معادلة الأمر الاحترافي</h3>
+ <div class="tip"><b>الهدف</b> + <b>الوحدات والمقاسات</b> + <b>الستايل والألوان</b> + <b>الإضاءة والكاميرا</b> + <b>اطلب تقرير بالنتيجة</b></div>
+
+ <h3>10 قواعد ذهبية</h3>
+ <ul class="clean check">
+  <li>حدّد الوحدة من أول جملة: "اشتغل بالمتر".</li>
+  <li>قسّم الشغل الكبير لخطوات صغيرة. أمر وحدة لكل مرحلة.</li>
+  <li>اطلب منه يسمّي كل عنصر بأسماء واضحة ويرتبها بـ Collections.</li>
+  <li>اطلب يعرض لك الكود قبل التنفيذ لو التعديل كبير أو فيه حذف.</li>
+  <li>اطلب تقرير بالمقاسات والمواقع النهائية بعد كل خطوة.</li>
+  <li>بالطريقة البديلة: "خذ لقطة للمشهد وقيّم النتيجة وصلّح الأخطاء".</li>
+  <li>اعطيه ألوان هويتك بأكواد HEX مباشرة.</li>
+  <li>احفظ نسخة قبل كل مرحلة: <span class="en">project_v01.blend</span>، <span class="en">v02</span>…</li>
+  <li>لو النتيجة غلط، صحّح بجملة محددة: "الضوء قوي، خففه 40٪".</li>
+  <li>افحص بعينك دايمًا. Claude بيبلّغ عن اللي تسأله عنه بس.</li>
+ </ul>
+</section>
+
+<!-- ============ PRO WORKFLOW 2: PROMPTS ============ -->
+<section class="page content">
+ <div class="bar"><span>09 — أوامر جاهزة</span><span class="brand">SAJED <b>STUDIO</b></span></div>
+ <h2>أوامر <span class="red">جاهزة للنسخ</span></h2>
+ <p class="lead">بيفهم عربي تمام. انسخ وعدّل اللي بين الأقواس [ ].</p>
+
+ <div class="prompt"><div class="lbl">مشهد منتج إعلاني (Product Shot)</div>
+ اشتغل بالمتر. ابنِ مشهد استوديو لمنتج [زجاجة عطر طولها 0.15 م]: أرضية بيضاء منحنية بدون حواف (Cyclorama)، خامة زجاج شفاف للزجاجة وغطاء معدني أسود لامع. ثلاث إضاءات استوديو (Key وFill وRim) والـ Rim لونه أحمر <span class="en">#C1121F</span>. كاميرا عدسة 85 مم على مستوى المنتج. بعدين اعطيني تقرير بالمقاسات ومواقع الإضاءة.</div>
+
+ <div class="prompt"><div class="lbl">شعار ثلاثي الأبعاد</div>
+ اعمل نص ثلاثي الأبعاد [SAJED STUDIO] بعمق 0.1 م وحواف مشطوفة (Bevel) ناعمة، خامة أسود كروم لامع، وشق مضيء أحمر <span class="en">#C1121F</span> بالنص. خلفية سوداء وإضاءة درامية من الجنب.</div>
+
+ <div class="prompt"><div class="lbl">أنيميشن دوران المنتج (Turntable)</div>
+ اعمل أنيميشن دوران 360° للعنصر [اسمه] خلال 120 فريم بسرعة ثابتة (Linear)، 30 فريم بالثانية، وحرّك الكاميرا Dolly-in خفيف بآخر 30 فريم.</div>
+
+ <div class="prompt"><div class="lbl">تجهيز الرندر للريلز</div>
+ جهّز الرندر: محرك [EEVEE للسرعة / Cycles للجودة]، دقة 1080×1920 عمودي، إخراج MP4، واحفظ بمجلد [Renders]. وقلّي كم وقت متوقع.</div>
+
+ <div class="prompt"><div class="lbl">تنظيف ملف جاهز</div>
+ اعرض كل العناصر بالمشهد، وحدّد اللي ما عليها خامة، وأعد تسمية الكل بأسماء واضحة ورتبها بمجموعات. <b>لا تحذف أي شي</b> قبل ما تعرض علي القائمة.</div>
+
+ <div class="prompt"><div class="lbl">فهم ملف ما عملته أنت</div>
+ اشرحلي شجرة Geometry Nodes في العنصر [اسمه] خطوة بخطوة، واكتب ملاحظات على كل جزء داخل محرر النودز.</div>
+
+ <div class="prompt"><div class="lbl">فحص الأداء</div>
+ اعطيني عدد المضلعات لكل عنصر، وحدد العناصر الثقيلة اللي حجمها صغير بالكادر، واقترح تخفيف بدون ما تنفّذ.</div>
+</section>
+
+<!-- ============ SAFETY ============ -->
+<section class="page content">
+ <div class="bar"><span>10 — الأمان</span><span class="brand">SAJED <b>STUDIO</b></span></div>
+ <span class="sec-num">10</span>
+ <h2>احمِ <span class="red">شغلك وجهازك</span></h2>
+ <p class="lead">Claude بيشغّل كود بايثون حقيقي على جهازك. يعني نفس صلاحياتك على ملفاتك. هاي قواعد ما بتتنازل عنها.</p>
+
+ <ul class="clean">
+  <li><b>احفظ نسخة احتياطية</b> قبل أي جلسة طويلة. التراجع (Ctrl+Z) مش دايمًا بيرجع اللي عمله سكربت.</li>
+  <li><b>اشتغل على نسخ</b> من ملفات العملاء، مش الأصلية.</li>
+  <li><b>راجع أي حذف</b> قبل ما توافق عليه، خصوصًا "احذف كل…".</li>
+  <li><b>خلّي الإذن يدوي</b>: لما يطلب Claude إذن تنفيذ أداة، اقرأ شو بدو يعمل قبل الموافقة.</li>
+  <li><b>المنفذ 9876 داخلي فقط</b>: لا تفتحه على الراوتر (Port Forwarding)، ولا تغيّر Host من <code>localhost</code>.</li>
+  <li><b>جرّب بمشروع تجريبي</b> أول مرة قبل مشاريعك الحقيقية.</li>
+ </ul>
+
+ <h3>وضع الأمان (للطريقة البديلة)</h3>
+ <p>فيه متغير بيخلي السكربتات تنفحص قبل التنفيذ. ضيفه بملف الإعداد:</p>
+<pre>{
+  "mcpServers": {
+    "blender": {
+      "command": "uvx",
+      "args": ["mcp-for-blender"],
+      <span class="k">"env": { "BLENDER_MCP_SAFE_MODE": "1" }</span>
+    }
+  }
+}</pre>
+
+ <div class="warn"><div class="h">تحذير من Blender Lab نفسهم</div>السيرفر الرسمي بينفّذ كود مولّد من الذكاء الاصطناعي بدون حماية كاملة. فيه حماية بتمنع بعض الأوامر الخطيرة، لكن ما بتمنع حذف ملفات أو إرسال بيانات. عشان هيك القواعد فوق مهمة.</div>
+</section>
+
+<!-- ============ TROUBLESHOOT ============ -->
+<section class="page content">
+ <div class="bar"><span>11 — حل المشاكل</span><span class="brand">SAJED <b>STUDIO</b></span></div>
+ <span class="sec-num">11</span>
+ <h2>حل <span class="red">المشاكل</span></h2>
+ <p class="lead">9 من 10 مشاكل سببها: بلندر أقدم من 5.1، أو Allow Online Access مسكّر، أو الرابط انسحب مرة وحدة.</p>
+ <table>
+  <tr><th style="width:34%">المشكلة</th><th>الحل</th></tr>
+  <tr><td class="k">الإضافة ما بتنثبّت</td><td>بلندر أقدم من 5.1. حدّثه، أو استخدم الطريقة البديلة (من 3.0).</td></tr>
+  <tr><td class="k">لقيت المستودع بس بدون الإضافة</td><td>سحبت الرابط مرة وحدة. اسحبه مرة ثانية.</td></tr>
+  <tr><td class="k">رسالة Online access must be enabled</td><td>فعّل <span class="en">Allow Online Access</span> من <span class="en">Preferences › System › Network</span>.</td></tr>
+  <tr><td class="k">Claude بيقول ما في اتصال</td><td>بلندر لازم يكون مفتوح والسيرفر <span class="en">Server is running</span>. شغّله وفعّل Auto Start.</td></tr>
+  <tr><td class="k">الموصّل ما بيظهر بالمحادثة</td><td>سكّر Claude Desktop بالكامل (Quit) وافتحه. وتأكد إنه مفعّل من قائمة الأدوات.</td></tr>
+  <tr><td class="k">المنفذ 9876 مستخدم</td><td>شغّال طريقتين بنفس الوقت. عطّل وحدة.</td></tr>
+  <tr><td class="k">spawn uvx ENOENT</td><td>Claude مش لاقي uvx. اكتب المسار الكامل لـ uvx بملف الإعداد بدل كلمة <code>uvx</code>.</td></tr>
+  <tr><td class="k">بلندر علّق أثناء تنزيل خامة</td><td>اطلب دقة 1k أو 2k بدل 4k/8k.</td></tr>
+  <tr><td class="k">النتيجة مش زي ما بدي</td><td>قسّم الطلب لخطوات، وحدّد المقاسات والألوان بأرقام.</td></tr>
+  <tr><td class="k">السكربت خرّب المشهد</td><td>ارجع لآخر نسخة محفوظة (v01، v02). عشان هيك الحفظ المتكرر.</td></tr>
+  <tr><td class="k">ما بيشتغل على الجوال أو المتصفح</td><td>طبيعي. لازم Claude Desktop على نفس اللابتوب اللي عليه بلندر.</td></tr>
+  <tr><td class="k">Claude Code ما شاف الموصّل</td><td>ضيفه يدويًا بـ <code>claude mcp add</code> وتأكد بـ <code>/mcp</code>.</td></tr>
+ </table>
+ <div class="tip"><div class="h">قاعدة إعادة التشغيل</div>لما يعلق أي شي: احفظ، سكّر بلندر، سكّر Claude بالكامل، افتح بلندر وتأكد Server is running، بعدين افتح Claude.</div>
+</section>
+
+<!-- ============ CHECKLIST ============ -->
+<section class="page content">
+ <div class="bar"><span>12 — قائمة الفحص</span><span class="brand">SAJED <b>STUDIO</b></span></div>
+ <span class="sec-num">12</span>
+ <h2>قائمة <span class="red">الفحص النهائية</span></h2>
+ <p class="lead">علّم على كل بند. لو كلها ✓، أنت جاهز تشتغل.</p>
+
+ <div class="two">
+  <div class="card"><h4 style="font-size:12.5pt;margin-bottom:4px">التجهيز (مرة وحدة)</h4>
+   <ul class="clean check">
+    <li>بلندر 5.1 أو أحدث مثبّت</li>
+    <li>Claude Desktop مثبّت ومسجّل دخول</li>
+    <li>موصّل Blender (Blender Lab) مضاف</li>
+    <li>الإضافة مثبّتة (سحب مرتين) ومفعّلة</li>
+    <li>Allow Online Access مفعّل</li>
+    <li>Auto Start مفعّل</li>
+   </ul></div>
+  <div class="card hot"><h4 style="font-size:12.5pt;margin-bottom:4px">قبل كل جلسة شغل</h4>
+   <ul class="clean check">
+    <li>نسخة احتياطية من المشروع</li>
+    <li>بلندر مفتوح و Server is running</li>
+    <li>Claude Desktop مفتوح بعد البلندر</li>
+    <li>الموصّل مفعّل بالمحادثة</li>
+    <li>أول أمر: "شو بالمشهد؟" للتأكد</li>
+    <li>حفظ Ctrl+S بعد كل مرحلة</li>
+   </ul></div>
+ </div>
+
+ <div style="margin-top:22mm;text-align:center">
+  <div class="logo" style="margin:0 auto 10px">S</div>
+  <div style="font-family:Changa;font-weight:800;font-size:18pt;direction:ltr">SAJED <span style="color:var(--crimson)">STUDIO</span></div>
+  <div style="font-family:Changa;color:var(--gray);direction:ltr;letter-spacing:1px">Beyond design. Beyond imagination.</div>
+  <div class="stripe" style="height:6px;max-width:90mm;margin:14px auto;background:linear-gradient(90deg,var(--crimson) 0 35%,var(--ink) 35% 100%);border-radius:5px"></div>
+  <div style="font-family:Changa;font-weight:700;font-size:13pt">ساجد سعد</div>
+  <div class="small" style="direction:ltr">sajdkhald206@gmail.com · WhatsApp +970 598 315 527 · Instagram @sajed_saad1</div>
+ </div>
+</section>
+
+</body>
+</html>
