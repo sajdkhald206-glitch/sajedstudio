@@ -534,7 +534,7 @@ const examN=x=>Math.min(25,bankOf(x).length);
 function shufQ(q){const o=shuffle(q[1].map((t,i)=>[t,i]));return[q[0],o.map(a=>a[0]),o.findIndex(a=>a[1]===q[2]),q[3]]}
 const COOL=10*60*1000;
 function coolLeft(key){const t=(S.cool||{})[key]||0,l=t+COOL-Date.now();return l>0?Math.ceil(l/60000):0}
-function examAbort(msg){if(!EXT)return;clearInterval(EXT.tick);const r=EXT;EXT=null;EXAM_ON=false;examSensors(false);$('#cView').classList.remove('exm');$('#breakBtn').hidden=false;S.cool=S.cool||{};S.cool[r.key]=Date.now();save();$('#cView').innerHTML='';if(msg)setTimeout(()=>modal(`<h2>انلغى الامتحان</h2><p>${esc(msg)}</p><p class="note">تقدر تعيده بعد 10 دقائق.</p><button class="btn" data-close style="width:100%">تمام</button>`),50)}
+function examAbort(msg){if(!EXT)return;clearInterval(EXT.tick);exrClear();const r=EXT;EXT=null;EXAM_ON=false;examSensors(false);$('#cView').classList.remove('exm');$('#breakBtn').hidden=false;S.cool=S.cool||{};S.cool[r.key]=Date.now();save();$('#cView').innerHTML='';if(msg)setTimeout(()=>modal(`<h2>انلغى الامتحان</h2><p>${esc(msg)}</p><p class="note">تقدر تعيده بعد 10 دقائق.</p><button class="btn" data-close style="width:100%">تمام</button>`),50)}
 let EXAWAY=false,EXIGN=false,EXBOX=null,EXFS=false;
 function examStrike(why){if(!EXT||EXIGN||EXAWAY)return;EXAWAY=true;EXSTRIKE++;if(EXSTRIKE>=3){const c=EXT.c,i=EXT.i;examAbort('تم رصد 3 مخالفات أثناء الامتحان، آخرها: '+why+'. وهذا ممنوع حفاظاً على عدالة الامتحان.');EXT===null&&(i<0?coursePage(c):lesson(c,i));return}setTimeout(()=>{if(EXT)modal(`<h2>تنبيه ${EXSTRIKE} من 3</h2><p>تم رصد: <b>${why}</b>.</p><p>ممنوع تطلع من صفحة الامتحان، أو تفتح تطبيق أو نافذة عائمة، أو تقسم الشاشة، أو تطلع من وضع ملء الشاشة، ولازم وجهك يضل ظاهر قدام الكاميرا وعينك على الشاشة، وممنوع أي كلام أو صوت حواليك. المرة الثالثة بتلغي الامتحان.</p><button class="btn" data-close data-exback style="width:100%">رجوع للامتحان</button>`)},300)}
 function exBack(){EXAWAY=false;if(EXT&&EXFS&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})}
@@ -594,12 +594,32 @@ function semExam(c,s){const L=semLessons(c,s),key=c+':s'+(s+1),bank=L.flatMap(i=
  examIntro({title:T+': '+C[c].title,n,mins:Math.round(n*QSEC.big/60),qsec:QSEC.big,pass:75,cool:coolLeft(key),back:()=>coursePage(c),
   start:()=>{const per=L.map(i=>shuffle(bankOf(C[c].lessons[i])));let qs=[];while(qs.length<n&&per.some(a=>a.length))per.forEach(a=>{if(qs.length<n&&a.length)qs.push(a.pop())});
    runExam({c,i:-1,key,title:T,qs:shuffle(qs).map(shufQ),secs:n*QSEC.big,pass:75,qsec:QSEC.big,
-    onPass:pct=>{S.sem=S.sem||{};S.sem[c]=S.sem[c]||{};const was=S.sem[c][s];S.sem[c][s]=Math.max(pct,was||0);if(!was)S.pts+=60;streak();save();renderHome()}})}})}
+    kind:'sem',s,onPass:pct=>passSem(c,s,pct)})}})}
+function passSem(c,s,pct){S.sem=S.sem||{};S.sem[c]=S.sem[c]||{};const was=S.sem[c][s];S.sem[c][s]=Math.max(pct,was||0);if(!was)S.pts+=60;streak();save();renderHome()}
+
+/* ---------- Exam resume after a network drop / reload ---------- */
+const EXR='injaz-exr',EXR_MAX=20*60*1000,EXR_RES=3;
+function exrClear(){try{localStorage.removeItem(EXR)}catch(e){}}
+function exrGet(){try{return JSON.parse(localStorage.getItem(EXR)||'null')}catch(e){return null}}
+function exrPass(r){return r.kind==='les'?pct=>passLes(r.c,r.i,pct):r.kind==='sem'?pct=>passSem(r.c,r.s,pct):pct=>passFinal(r.c,pct)}
+function exrCheck(){const r=exrGet();if(!r||EXT)return;if(!C[r.c]||r.sid!==S.sid){exrClear();return}
+ const age=Date.now()-r.at;
+ if(age>EXR_MAX||r.resumes>=EXR_RES){exrClear();S.cool=S.cool||{};S.cool[r.key]=Date.now();save();modal(`<h2>انتهت فرصة إكمال الامتحان</h2><p>«${esc(r.title)}» انقطع ${r.resumes>=EXR_RES?'أكثر من '+EXR_RES+' مرات':'وما رجعت خلال 20 دقيقة'}، فانلغى.</p><p class="note">تقدر تعيده بعد 10 دقائق بأسئلة جديدة.</p><button class="btn" data-close style="width:100%">تمام</button>`);return}
+ const done=r.ans.filter(a=>a>=0).length,mm=Math.max(0,Math.floor(r.left/60));
+ modal(`<h2>امتحانك محفوظ ✓</h2><p>انقطع «<b>${esc(r.title)}</b>» (ممكن بسبب النت أو إغلاق الصفحة). ما راح عليك شي: إجاباتك محفوظة على جهازك.</p><ul class="exrules"><li>جاوبت <b>${done}</b> من <b>${r.qs.length}</b> سؤال.</li><li>الوقت الباقي: <b>${mm} دقيقة</b>، والمؤقت كان واقف وقت الانقطاع.</li><li>بتكمّل من نفس السؤال وبنفس الأسئلة، والتنبيهات السابقة (${r.strikes} من 3) محسوبة.</li><li>فرص الإكمال المتبقية: <b>${EXR_RES-r.resumes}</b>، ولازم ترجع خلال 20 دقيقة من الانقطاع.</li></ul><button class="btn" id="exrGo" style="width:100%">كمّل الامتحان</button><button class="ghost" id="exrNo" style="width:100%;margin-top:8px;justify-content:center">إلغاء الامتحان</button>`);
+ $('#exrNo').onclick=()=>{exrClear();S.cool=S.cool||{};S.cool[r.key]=Date.now();save();$('#modal').classList.remove('on')};
+ $('#exrGo').onclick=()=>{$('#modal').classList.remove('on');go('courses');const back=()=>r.i>=0?lesson(r.c,r.i):coursePage(r.c);
+  examIntro({title:'إكمال: '+r.title,n:r.qs.length,mins:Math.max(1,Math.round(r.left/60)),qsec:r.qsec,pass:r.pass,cool:0,back,
+   start:()=>{const rr=exrGet()||r;runExam({c:r.c,i:r.i,key:r.key,title:r.title,qs:r.qs,secs:r.secs,pass:r.pass,qsec:r.qsec,kind:r.kind,s:r.s,onPass:exrPass(r),rs:{ans:rr.ans,cur:rr.cur,left:rr.left,qLeft:rr.qLeft,strikes:rr.strikes,resumes:(rr.resumes||0)+1}})}})}}
+function netBar(on){let b=document.getElementById('netBar');if(!b){b=document.createElement('div');b.id='netBar';b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:80;padding:8px 12px;font-size:13px;text-align:center;color:#fff;transition:opacity .3s';document.body.appendChild(b)}
+ if(on){b.style.background='#1a7f37';b.textContent='رجع النت ✓';setTimeout(()=>{b.style.opacity=0},2000)}else{b.style.opacity=1;b.style.background='#b42318';b.textContent=EXT?'النت فاصل، بس الامتحان شغال عادي وإجاباتك محفوظة على جهازك. كمّل ولا تسكّر الصفحة.':'النت فاصل. الدروس اللي فاتحها بتضل شغالة.'}}
+addEventListener('offline',()=>netBar(false));addEventListener('online',()=>netBar(true));
 /* runExam: one question at a time, no answers revealed until the end */
-function runExam({c,i,key,title,qs,secs,pass,onPass,qsec}){
- EXAM_ON=true;EXSTRIKE=0;$('#breakBtn').hidden=true;const n=qs.length,ans=Array(n).fill(-1);let cur=0,left=secs;
- const QS=qsec||(i<0?QSEC.big:QSEC.les);let qLeft=QS;
- EXT={c,i,key,tok:Date.now()+'-'+Math.random().toString(36).slice(2),tick:setInterval(()=>{left--;qLeft--;const el=$('#exTm');if(el){el.textContent=fmt(left);el.classList.toggle('low',left<=60)}const qe=$('#exQt');if(qe){qe.textContent=qLeft;qe.parentNode.classList.toggle('low',qLeft<=10)}if(left<=0)return finish(true);if(qLeft<=0){if(cur<n-1){cur++;qLeft=QS;draw()}else finish(true)}},1000)};
+function runExam({c,i,key,title,qs,secs,pass,onPass,qsec,kind,s:semI,rs}){
+ EXAM_ON=true;EXSTRIKE=rs?rs.strikes:0;$('#breakBtn').hidden=true;const n=qs.length,ans=rs?rs.ans.slice():Array(n).fill(-1);let cur=rs?rs.cur:0,left=rs?rs.left:secs;
+ const QS=qsec||(i<0?QSEC.big:QSEC.les);let qLeft=rs?Math.max(rs.qLeft,15):QS;const resumes=rs?rs.resumes:0;
+ const persist=()=>{try{localStorage.setItem(EXR,JSON.stringify({c,i,key,title,qs,secs,pass,qsec:QS,kind,s:semI,ans,cur,left,qLeft,strikes:EXSTRIKE,resumes,at:Date.now(),sid:S.sid}))}catch(e){}};
+ EXT={c,i,key,tok:Date.now()+'-'+Math.random().toString(36).slice(2),tick:setInterval(()=>{left--;qLeft--;const el=$('#exTm');if(el){el.textContent=fmt(left);el.classList.toggle('low',left<=60)}const qe=$('#exQt');if(qe){qe.textContent=qLeft;qe.parentNode.classList.toggle('low',qLeft<=10)}persist();if(left<=0)return finish(true);if(qLeft<=0){if(cur<n-1){cur++;qLeft=QS;draw()}else finish(true)}},1000)};
  examSensors(true);
  const fmt=t=>String(Math.floor(Math.max(t,0)/60)).padStart(2,'0')+':'+String(Math.max(t,0)%60).padStart(2,'0');
  const V=$('#cView');V.classList.add('exm');
@@ -609,27 +629,29 @@ function runExam({c,i,key,title,qs,secs,pass,onPass,qsec}){
   <div class="row" style="justify-content:flex-end">${cur<n-1?'<button class="btn" data-nx>التالي ←</button>':'<button class="btn" data-fin>سلّم الامتحان</button>'}</div>
   <div class="exdots">${qs.map((_,k)=>`<button class="${ans[k]>=0?'a':''}${k===cur?' c':''}" type="button" disabled>${k+1}</button>`).join('')}</div>
   <div class="mark"><span>امتحان معتمد من <b>SAJED STUDIO</b></span><span>إنجاز</span></div></div>`};
- const finish=(timeUp)=>{if(!EXT)return;clearInterval(EXT.tick);EXT=null;EXAM_ON=false;examSensors(false);V.classList.remove('exm');$('#breakBtn').hidden=false;
+ const finish=(timeUp)=>{if(!EXT)return;clearInterval(EXT.tick);EXT=null;exrClear();EXAM_ON=false;examSensors(false);V.classList.remove('exm');$('#breakBtn').hidden=false;
   const ok=qs.reduce((a,q,k)=>a+(ans[k]===q[2]?1:0),0),pct=Math.round(ok/n*100),passed=pct>=pass,wrong=qs.map((q,k)=>ans[k]===q[2]?0:k+1).filter(Boolean);
   if(passed){onPass(pct);confetti()}else{S.cool=S.cool||{};S.cool[key]=Date.now();save()}
   V.innerHTML=`<div class="card" style="text-align:center;border-color:${passed?'var(--ok)':'var(--red)'}"><p class="note" style="margin:0">${timeUp?'انتهى الوقت · ':''}${esc(title)}</p><h2 style="margin:6px 0">${ok} من ${n} · ${pct}%</h2><p>${passed?'مبروك! نجحت عن جدارة.':`النجاح من ${pass}%. راجع الدرس والفيديوهات، وتقدر تعيد بعد 10 دقائق بأسئلة مختلفة.`}</p>${wrong.length?`<p class="note">الأسئلة اللي غلطت فيها: ${wrong.join('، ')}. الإجابات الصحيحة ما بتنعرض عشان الامتحان يضل عادل للكل.</p>`:''}<div class="row" style="justify-content:center">${passed&&i>=0&&i<C[c].lessons.length-1?'<button class="btn" data-nextl>الدرس التالي</button>':''}${passed&&i<0&&key.endsWith(':final')?'<button class="btn" data-cert>استلم شهادتك</button>':''}<button class="ghost" data-back>${i>=0?'رجوع للدرس':'للكورس'}</button></div></div>`;
   V.onclick=e=>{if(e.target.closest('[data-back]'))return i>=0?lesson(c,i):coursePage(c);if(e.target.closest('[data-nextl]'))return lesson(c,i+1);if(e.target.closest('[data-cert]')){go('wins');showCert(c)}};scrollTo({top:0})};
  V.oncopy=V.oncut=V.oncontextmenu=e=>{if(EXT)e.preventDefault()};
- V.onclick=e=>{const t=e.target;const o=t.closest('[data-o]');if(o){ans[cur]=+o.dataset.o;draw();return}
+ V.onclick=e=>{const t=e.target;const o=t.closest('[data-o]');if(o){ans[cur]=+o.dataset.o;persist();draw();return}
   if(t.closest('[data-nx]')){cur++;qLeft=QS;draw();return}
   if(t.closest('[data-fin]')){const miss=ans.filter(a=>a<0).length;if(miss){EXIGN=true;const go=confirm(`في ${miss} أسئلة بدون إجابة. بدك تسلّم؟`);setTimeout(()=>{EXIGN=false;EXAWAY=false},800);if(!go)return}finish(false)}};
- draw();scrollTo({top:0})}
+ persist();draw();scrollTo({top:0})}
 function examIntro({title,n,mins,pass,cool,start,back,qsec}){PROC.prefetch();$('#cView').innerHTML=`<button class="ghost" data-back>← رجوع</button><h1 style="margin-top:14px">${esc(title)}</h1><div class="card"><h3 style="margin-top:0">قبل ما تبدأ</h3><ul class="exrules"><li><b>${n} سؤال</b> مختارة عشوائياً، وترتيب الأسئلة والخيارات بيتغير كل مرة.</li><li>الوقت: <b>${mins} دقيقة</b>، وبعدها الامتحان بيتسلّم لحاله.</li><li>النجاح من <b>${pass}%</b>.</li><li>لكل سؤال وقت محدد (<b>${qsec||45} ثانية</b>)، وبعده بينتقل لحاله. ما في رجوع لسؤال سابق.</li><li><b>مراقبة بالكاميرا والمايك:</b> لازم وجهك يضل ظاهر وعينك على الشاشة طول الامتحان. النظام بيرصد: غياب الوجه، وجود شخص ثاني، لفّ الراس، <b>حركة العين لجهة ثانية</b> (جوال أو ورقة)، و<b>أي كلام أو همس قريب</b>. التحليل بيصير على جهازك فقط، وما في أي تسجيل أو رفع صور أو صوت.</li><li>الامتحان بيشتغل بملء الشاشة، وفي حساسات بترصد: الخروج من الصفحة، فتح تطبيق أو نافذة عائمة، تقسيم الشاشة، الخروج من ملء الشاشة، وفتح الامتحان بتبويب ثاني. المرة الثالثة بتلغي الامتحان.</li><li>المساعد الذكي ونسخ النص مقفلين وقت الامتحان.</li><li>إذا ما نجحت، بتقدر تعيد بعد 10 دقائق بأسئلة مختلفة.</li></ul>${cool?`<p style="color:var(--red);font-weight:600">تقدر تعيد الامتحان بعد ${cool} دقيقة.</p>`:''}<div class="camchk"><video id="camPrev" muted playsinline autoplay></video><div><b>الخطوة 1: شغّل الكاميرا والمايك</b><p class="note" id="camMsg" style="margin:4px 0 8px">خلي وجهك بنص الكاميرا وبإضاءة واضحة، وبمكان هادي.</p><button class="ghost" data-cam type="button" ${cool?'disabled':''}>📷🎤 تشغيل الكاميرا والمايك</button></div></div><button class="btn" data-go style="width:100%" disabled>الخطوة 2: ابدأ الامتحان</button></div>`;
  $('#cView').onclick=e=>{if(e.target.closest('[data-back]')){PROC.stop();return back()}if(e.target.closest('[data-cam]'))return PROC.check(!!cool);if(e.target.closest('[data-go]')){if(!PROC.ready())return PROC.check(!!cool);const d=document.documentElement;if(d.requestFullscreen){d.requestFullscreen().then(()=>{EXFS=true}).catch(()=>{EXFS=false}).finally(start)}else start()}};scrollTo({top:0})}
 function lessonExam(c,i){const x=C[c].lessons[i],key=c+':'+i,n=examN(x);
  examIntro({title:`امتحان الدرس ${i+1}: ${x.t}`,n,mins:Math.round(n*QSEC.les/60),qsec:QSEC.les,pass:80,cool:coolLeft(key),back:()=>lesson(c,i),
   start:()=>runExam({c,i,key,title:`امتحان الدرس ${i+1}`,qs:shuffle(bankOf(x)).slice(0,n).map(shufQ),secs:n*QSEC.les,pass:80,
-   onPass:pct=>{const was=i in (S.les[c]||{});S.les[c]=S.les[c]||{};S.les[c][i]=Math.max(pct,lessonPct(S.les[c][i]||0));if(!was){S.pts+=30;S.mins[day()]=(S.mins[day()]||0)+x.m;streak()}save();renderHome();setTimeout(()=>checkUnits(c),900)}})})}
+   kind:'les',onPass:pct=>passLes(c,i,pct)})})}
+function passLes(c,i,pct){const x=C[c].lessons[i],was=i in (S.les[c]||{});S.les[c]=S.les[c]||{};S.les[c][i]=Math.max(pct,lessonPct(S.les[c][i]||0));if(!was){S.pts+=30;S.mins[day()]=(S.mins[day()]||0)+x.m;streak()}save();renderHome();setTimeout(()=>checkUnits(c),900)}
 function finalExam(c){if(C[c].lessons.some(l=>l.lk)){if(!isPaid(c))return payModal(c);loadFull(c).then(ok=>{if(ok&&!C[c].lessons.some(l=>l.lk))finalExam(c)});return}const key=c+':final',bank=C[c].lessons.flatMap(bankOf),n=Math.min(40,bank.length);
  examIntro({title:'الامتحان النهائي الشامل: '+C[c].title,n,mins:Math.round(n*QSEC.big/60),qsec:QSEC.big,pass:80,cool:coolLeft(key),back:()=>coursePage(c),
   start:()=>{const per=C[c].lessons.map(l=>shuffle(bankOf(l)));let qs=[],r=0;while(qs.length<n&&per.some(a=>a.length)){per.forEach(a=>{if(qs.length<n&&a.length)qs.push(a.pop())});r++}
    runExam({c,i:-1,key,title:'الامتحان النهائي الشامل',qs:shuffle(qs).map(shufQ),secs:n*QSEC.big,pass:80,
-    onPass:pct=>{const had=S.certs[c];const d=day();if(!had||pct>had.score)S.certs[c]={score:pct,date:d,serial:serialOf(S.name,c,d),name:S.name,nameEn:S.nameEn||''};if(!had)S.pts+=100;streak();save();renderAll()}})}})}
+    kind:'final',onPass:pct=>passFinal(c,pct)})}})}
+function passFinal(c,pct){const had=S.certs[c];const d=day();if(!had||pct>had.score)S.certs[c]={score:pct,date:d,serial:serialOf(S.name,c,d),name:S.name,nameEn:S.nameEn||''};if(!had)S.pts+=100;streak();save();renderAll()}
 
 /* ---------- AI assistant (viewer's own Claude) ---------- */
 const MODES={ask:['اسأل إنجاز','أجب عن سؤال الطالب إجابة خبير: ابدأ بالجواب المباشر، ثم اشرح الخطوات أو الأسباب بوضوح، مع مثال عملي، واختم بنصيحة أو خطوة تالية.'],sum:['لخّص','لخّص المادة التالية تلخيصاً احترافياً: الفكرة العامة في سطرين، ثم أهم النقاط مرتبة، ثم المصطلحات المهمة مع تعريف قصير، ثم 3 أسئلة مراجعة مع إجاباتها.'],
@@ -713,6 +735,7 @@ $('#vGo').onclick=()=>{const s=$('#vSer').value.trim().toUpperCase(),n=$('#vName
 function renderAll(){renderHome();if($('#v-wins').classList.contains('on'))renderWins()}
 $('#yr').textContent=new Date().getFullYear();
 $('#mName').value=S.name;updContact();renderAll();$('#homePrice').innerHTML=PRICE_CARD;if(!AI)$('#homeClaude').innerHTML=CLAUDE_NOTE;
+if(S.name&&S.sid)setTimeout(exrCheck,600);
 if(!S.name||!S.spec||!S.sid||S.name.split(' ').length<4)openOnb();
 else if(!S.pin)setTimeout(()=>{modal(`<h2>احمِ حسابك 🔒</h2><p>اختار رمز دخول من 4 أرقام. فيه بترجع لحسابك وتقدّمك وشهاداتك من أي جهاز أو متصفح، حتى لو انمسح الموقع من جوالك.</p><input id="npPin" inputmode="numeric" type="password" maxlength="6" dir="ltr" placeholder="مثال: 4826"><p class="note" id="npErr" style="color:var(--red)"></p><button class="btn" id="npGo" style="width:100%">حفظ الرمز</button>`);
  $('#npGo').onclick=async()=>{const p=$('#npPin').value.trim();if(!/^\d{4,6}$/.test(p)){$('#npErr').textContent='الرمز لازم يكون 4 أرقام.';return}if(!S.phone){$('#modal').classList.remove('on');openOnb();return}S.pin=p;const r=await cloudSync(true);if(r&&r.status===409){S.pin='';$('#npErr').textContent='رقم جوالك مسجّل بحساب ثاني. راسل أ. ساجد.';return}if(r&&r.status===403){S.pin='';$('#npErr').textContent='هذا الحساب إله رمز قبل. استخدم نفس الرمز.';return}save();$('#modal').classList.remove('on')}},1500);
