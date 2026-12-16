@@ -805,8 +805,12 @@ function renderAll(){renderHome();if($('#v-wins').classList.contains('on'))rende
 $('#yr').textContent=new Date().getFullYear();
 $('#mName').value=S.name;updContact();renderAll();$('#homePrice').innerHTML=PRICE_CARD;if(!AI)$('#homeClaude').innerHTML=CLAUDE_NOTE;
 if(S.name&&S.sid)setTimeout(exrCheck,600);
-if(!S.name||!S.spec||!S.sid||S.name.split(' ').length<4)openOnb();
-else if(!S.token)setTimeout(()=>{$('#oPin').value=$('#oPin2').value='';openOnb();$('#oNote').hidden=false;$('#oNote').innerHTML='<b>🔒 حدّثنا نظام الحسابات.</b> أكّد بياناتك تحت واختار كلمة سر، وتقدّمك الحالي بينحفظ على حسابك الجديد. إذا عملت حساب جديد قبل، اضغط «ادخل لحسابك».'},900);
+/* no account on this device = always back to sign-up / login (even if a popup is closed) */
+const needAcct=()=>!S.token&&!(typeof OWNER!=='undefined'&&OWNER);
+new MutationObserver(()=>{if(needAcct()&&!$('#modal').classList.contains('on')&&!$('#onb').classList.contains('on'))setTimeout(()=>{if(needAcct()&&!$('#modal').classList.contains('on')&&!$('#onb').classList.contains('on'))openOnb()},120)}).observe($('#modal'),{attributes:true,attributeFilter:['class']});
+new MutationObserver(()=>{if(needAcct()&&!$('#onb').classList.contains('on')&&!$('#modal').classList.contains('on'))setTimeout(()=>{if(needAcct()&&!$('#onb').classList.contains('on')&&!$('#modal').classList.contains('on'))openOnb()},120)}).observe($('#onb'),{attributes:true,attributeFilter:['class']});
+if(!S.token&&S.name&&S.sid&&S.name.split(' ').length>=4)setTimeout(()=>{$('#oPin').value=$('#oPin2').value='';openOnb();$('#oNote').hidden=false;$('#oNote').innerHTML='<b>🔒 حدّثنا نظام الحسابات.</b> أكّد بياناتك تحت واختار كلمة سر، وتقدّمك الحالي بينحفظ على حسابك الجديد. إذا عملت حساب جديد قبل، اضغط «ادخل لحسابك».'},900);
+else if(!S.token||!S.name||!S.spec||!S.sid||S.name.split(' ').length<4)openOnb();
 else{syncMe();refreshPaid()}
 if(/Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|Snapchat|Line\//i.test(navigator.userAgent)){const nb=document.createElement('div');nb.style.cssText='position:sticky;top:0;z-index:50;background:#141416;color:#fff;font-size:14px;padding:10px 14px;text-align:center';nb.innerHTML='لأفضل تجربة وحفظ تقدّمك: افتح المنصة في <b>Chrome</b> أو <b>Safari</b> من قائمة ⋮ ← «فتح في المتصفح».';document.body.prepend(nb)}
 }
