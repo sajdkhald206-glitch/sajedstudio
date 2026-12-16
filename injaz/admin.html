@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src https://injaz-api-sajed.netlify.app; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>لوحة تحكم إنجاز · SAJED STUDIO</title>
+<link rel="icon" href="icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Changa:wght@400;600;700&display=swap" rel="stylesheet">
+<script>if(window.top!==window.self){document.documentElement.style.display='none'}</script>
+<style>
+:root{--red:#E00022;--ink:#141416;--mut:#6b6b73;--line:#e7e7ea;--bg:#f6f6f7;--ok:#1a7f37}
+*{box-sizing:border-box}body{margin:0;font-family:Changa,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--ink);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+header b{font-size:18px}header small{display:block;font-size:10px;letter-spacing:.18em;color:#bbb}header .slit{display:inline-block;width:4px;height:22px;background:var(--red);box-shadow:0 0 10px var(--red);margin-inline-end:10px;vertical-align:middle;border-radius:2px}
+main{max-width:980px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+input{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+button{font:inherit;cursor:pointer;border-radius:12px;padding:9px 14px;border:1px solid var(--line);background:#fff}
+.btn{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}.stat b{font-size:26px;display:block}.stat span{color:var(--mut);font-size:13px}
+.err{color:var(--red);min-height:1.4em}
+.st{border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;background:#fff}
+.st h4{margin:0 0 4px;font-size:16px}.st .m{color:var(--mut);font-size:13px;line-height:1.7}
+.st .acts{margin-top:8px}.st .acts button{font-size:13px;padding:6px 10px}
+.del{color:var(--red)}a{color:var(--red)}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.msg{white-space:pre-wrap;margin:6px 0}
+#login{max-width:420px;margin:40px auto}
+</style>
+</head>
+<body>
+<header><div><span class="slit"></span><b>لوحة تحكم إنجاز</b><small>SAJED STUDIO · FOUNDER</small></div><button id="out" hidden style="background:transparent;color:#fff;border-color:#444">خروج</button></header>
+<main>
+ <div class="card" id="login">
+  <h2 style="margin-top:0">دخول المؤسس</h2>
+  <p style="color:var(--mut);margin-top:0">هاي الصفحة خاصة بإدارة منصة إنجاز.</p>
+  <input id="pw" type="password" autocomplete="current-password" placeholder="كلمة السر" dir="ltr">
+  <p class="err" id="err"></p>
+  <button class="btn" id="go" style="width:100%">دخول</button>
+ </div>
+ <div id="app" hidden>
+  <div class="stats" id="stats"></div>
+  <div class="row tabs" style="margin:14px 0"><button class="on" data-t="u">الطلاب</button><button data-t="m">الرسائل</button><span style="flex:1"></span><button id="ref">تحديث</button><a href="index.html" target="_blank" rel="noopener">فتح المنصة ↗</a></div>
+  <div id="tu"><input id="q" placeholder="ابحث بالاسم أو رقم الجوال أو رقم الطالب"><div id="ul"></div></div>
+  <div id="tm" hidden></div>
+ </div>
+</main>
+<script>
+{
+const API='https://injaz-api-sajed.netlify.app/api',$=s=>document.querySelector(s);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SP={mm:'الملتي ميديا',ce:'هندسة الحاسوب',jr:'الصحافة والإعلام',ac:'المحاسبة',se:'السكرتارية',nu:'التمريض',ph:'الصيدلة',cl:'Claude'};
+const fd=t=>t?new Date(t).toLocaleDateString('ar-EG',{day:'numeric',month:'short',year:'numeric'}):'—';
+let PW=sessionStorage.getItem('injaz-admpw')||'',D=null;
+async function api(b){try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'admin',pw:PW,...b})});let j={};try{j=await r.json()}catch(e){}return{status:r.status,...j}}catch(e){return{status:0}}}
+async function login(){PW=$('#pw').value.trim();if(!PW)return;$('#err').textContent='جاري التحقق…';$('#go').disabled=true;const r=await api({op:'list'});$('#go').disabled=false;
+ if(r.status===200){sessionStorage.setItem('injaz-admpw',PW);D=r;show()}else{PW='';$('#err').textContent=r.status===429?'محاولات كثيرة غلط. اللوحة مقفولة '+(r.mins||30)+' دقيقة.':r.status===0?'ما في اتصال بالإنترنت.':'كلمة السر غير صحيحة.'}}
+async function load(){const r=await api({op:'list'});if(r.status===403){sessionStorage.removeItem('injaz-admpw');PW='';$('#app').hidden=true;$('#login').hidden=false;$('#out').hidden=true;return}if(r.status===200){D=r;draw()}}
+function show(){$('#login').hidden=true;$('#app').hidden=false;$('#out').hidden=false;draw()}
+function draw(){const U=D.users,today=Date.now()-864e5,wk=Date.now()-7*864e5;
+ $('#stats').innerHTML=[['طالب مسجّل',U.length],['نشيط آخر 24 ساعة',U.filter(u=>u.updated>today).length],['جديد هالأسبوع',U.filter(u=>u.created>wk).length],['شهادات صادرة',U.reduce((a,u)=>a+u.certs.length,0)],['رسائل',D.msgs.length]].map(([t,n])=>`<div class="stat"><b>${n}</b><span>${t}</span></div>`).join('');
+ const q=$('#q').value.trim().toLowerCase(),L=U.filter(u=>!q||[u.name,u.phone,u.sid,u.nameEn].join(' ').toLowerCase().includes(q));
+ $('#ul').innerHTML=L.map(u=>{const dn=Object.entries(u.done||{}).filter(([,n])=>n).map(([c,n])=>`${SP[c]||c}: ${n}/16`).join('، ');const wa=String(u.phone).replace(/\D/g,'').replace(/^0(?=5)/,'970');
+  return `<div class="st"><h4>${esc(u.name)}</h4><div class="m">${esc(u.sid)} · ${esc(SP[u.spec]||u.spec)}${u.uni?' · '+esc(u.uni):''}<br>📱 <a dir="ltr" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">${esc(u.phone)}</a> · سجّل ${fd(u.created)} · آخر نشاط ${fd(u.updated)}<br>${dn||'لسا ما خلّص دروس'}${u.certs.length?' · 🎓 '+u.certs.length+' شهادة':''} · ${u.pts||0} نقطة</div><div class="row acts"><button data-rst="${esc(u.phone)}">كلمة سر جديدة</button><button class="del" data-del="${esc(u.phone)}">حذف الحساب</button></div></div>`}).join('')||'<p style="color:var(--mut)">ما في طلاب لسا.</p>';
+ $('#tm').innerHTML=D.msgs.map(m=>`<div class="st"><h4>${esc(m.name||'زائر')} <small dir="ltr" style="color:var(--mut)">${esc(m.phone||'')}</small></h4><div class="m">${fd(m.at)}${m.topic?' · '+esc(m.topic):''}</div><p class="msg">${esc(m.text)}</p><div class="row acts">${m.phone?`<a href="https://wa.me/${esc(String(m.phone).replace(/\D/g,'').replace(/^0(?=5)/,'970'))}" target="_blank" rel="noopener">رد على واتساب</a>`:''}<span style="flex:1"></span><button class="del" data-dm="${esc(m.id)}">حذف</button></div></div>`).join('')||'<p style="color:var(--mut)">ما في رسائل.</p>'}
+$('#go').onclick=login;$('#pw').onkeydown=e=>{if(e.key==='Enter')login()};$('#ref').onclick=load;$('#q').oninput=draw;
+$('#out').onclick=()=>{sessionStorage.removeItem('injaz-admpw');location.reload()};
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('.tabs [data-t]').forEach(x=>x.classList.toggle('on',x===b));$('#tu').hidden=b.dataset.t!=='u';$('#tm').hidden=b.dataset.t!=='m'};
+document.addEventListener('click',async e=>{const rs=e.target.closest('[data-rst]'),dl=e.target.closest('[data-del]'),dm=e.target.closest('[data-dm]');
+ if(rs){const np=prompt('اكتب كلمة سر جديدة للطالب (6 أحرف أو أرقام على الأقل)، وابعتها إله على واتساب:');if(!np)return;if(np.length<6)return alert('لازم 6 على الأقل.');const r=await api({op:'reset',phone:rs.dataset.rst,password:np});alert(r.status===200?'تم ✓ كلمة السر الجديدة شغالة.':'تعذّر التغيير.')}
+ if(dl){if(!confirm('حذف حساب هذا الطالب نهائياً؟ ما بيرجع.'))return;await api({op:'deluser',phone:dl.dataset.del});load()}
+ if(dm){if(!confirm('حذف الرسالة؟'))return;await api({op:'delmsg',id:dm.dataset.dm});load()}});
+if(PW)load().then(()=>{if(D)show()});
+}
+</script>
+</body>
+</html>
