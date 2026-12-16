@@ -30,6 +30,10 @@ function cors(req) {
     Vary: "Origin",
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "X-Frame-Options": "DENY",
   };
 }
 
@@ -53,6 +57,15 @@ function cleanState(st) {
   return j.length > MAX_STATE ? null : o;
 }
 
+async function limited(store, req, bucket, max, windowMs) {
+  const ip = req.headers.get("x-nf-client-connection-ip") || req.headers.get("x-forwarded-for") || "?";
+  const k = "rl/" + bucket + "/" + sha(ip + "|" + Math.floor(Date.now() / windowMs));
+  const c = (await store.get(k, { type: "json" })) || { n: 0 };
+  if (c.n >= max) return true;
+  await store.setJSON(k, { n: c.n + 1 });
+  return false;
+}
+
 export default async (req) => {
   const H = cors(req);
   const out = (status, body) => new Response(JSON.stringify(body || {}), { status, headers: H });
@@ -63,6 +76,7 @@ export default async (req) => {
 
   try {
     if (a === "register") {
+      if (await limited(store, req, "reg", 8, 36e5)) return out(429, { error: "rate", mins: 60 });
       const phone = normPhone(b.phone), name = clean(b.name, 70).replace(/\s+/g, " ");
       if (!phone) return out(400, { error: "phone" });
       if (name.split(" ").length < 4) return out(400, { error: "name" });
@@ -84,6 +98,7 @@ export default async (req) => {
     if (a === "login") {
       const phone = normPhone(b.phone);
       if (!phone || typeof b.password !== "string") return out(400, { error: "input" });
+      if (await limited(store, req, "login", 30, 9e5)) return out(429, { error: "rate", mins: 15 });
       const lk = (await store.get("l/" + phone, { type: "json" })) || { n: 0, until: 0 };
       if (lk.until > Date.now()) return out(429, { error: "locked", mins: Math.ceil((lk.until - Date.now()) / 6e4) });
       const u = await store.get("u/" + phone, { type: "json" });
@@ -136,7 +151,16 @@ export default async (req) => {
 
     if (a === "admin") {
       const want = process.env.ADMIN_HASH || "";
-      if (!want || !eq(sha(String(b.pw || "")), want)) { await new Promise((r) => setTimeout(r, 800)); return out(403, { error: "admin" }); }
+      const ip = req.headers.get("x-nf-client-connection-ip") || "?", ak = "al/" + sha(ip);
+      const al = (await store.get(ak, { type: "json" })) || { n: 0, until: 0 };
+      if (al.until > Date.now()) return out(429, { error: "locked", mins: Math.ceil((al.until - Date.now()) / 6e4) });
+      if (!want || !eq(sha(String(b.pw || "")), want)) {
+        al.n = (al.n || 0) + 1; if (al.n >= 5) { al.until = Date.now() + 30 * 6e4; al.n = 0; }
+        await store.setJSON(ak, al); await new Promise((r) => setTimeout(r, 800));
+        return out(403, { error: "admin" });
+      }
+      if (al.n) await store.delete(ak);
+      if (b.op === "check") return out(200, { ok: true });
       if (b.op === "list") {
         const { blobs } = await store.list({ prefix: "u/" });
         const users = [];
